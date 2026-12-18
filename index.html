@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sync Habit</title>
+  <meta name="theme-color" content="#3E2723" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            choco: {
+              950: '#241613',
+              900: '#3E2723',
+              800: '#4E342E',
+              700: '#5D4037',
+              600: '#6D4C41',
+              500: '#8D6E63',
+              400: '#A1887F',
+              300: '#BCAAA4',
+              200: '#D7CCC8',
+              100: '#EFEBE9',
+              50:  '#FAF6F3',
+            },
+            gold: {
+              soft: '#C8A97E',
+              deep: '#9E7B4F',
+            }
+          },
+          fontFamily: {
+            serif: ['Cormorant Garamond', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAF6F3;
+      background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%238D6E63' stroke-opacity='0.09' stroke-width='1'%3E%3Cpath d='M32 4 L60 32 L32 60 L4 32 Z'/%3E%3Ccircle cx='32' cy='32' r='10'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%238D6E63' fill-opacity='0.07'/%3E%3Cpath d='M0 0 L12 12 M64 0 L52 12 M0 64 L12 52 M64 64 L52 52'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    html.dark body {
+      background-color: #1F1411;
+      background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D7CCC8' stroke-opacity='0.05' stroke-width='1'%3E%3Cpath d='M32 4 L60 32 L32 60 L4 32 Z'/%3E%3Ccircle cx='32' cy='32' r='10'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23D7CCC8' fill-opacity='0.05'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .font-display { font-family: 'Cormorant Garamond', serif; }
+    .batik-header {
+      background-color: #3E2723;
+      background-image:
+        url("data:image/svg+xml,%3Csvg width='48' height='48' viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C8A97E' stroke-opacity='0.14' stroke-width='1'%3E%3Cpath d='M24 2 L46 24 L24 46 L2 24 Z'/%3E%3Cpath d='M24 10 L38 24 L24 38 L10 24 Z'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(135deg, #3E2723 0%, #5D4037 55%, #4E342E 100%);
+    }
+    .heat-cell { width: 11px; height: 11px; border-radius: 3px; }
+    .tab-fade { animation: tabIn 0.25s ease-out; }
+    @keyframes tabIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-choco-900 dark:text-choco-100 min-h-screen transition-colors duration-300 pb-32">
+
+  <!-- Header -->
+  <header class="batik-header text-choco-50 rounded-b-[2rem] shadow-lg border-b border-gold-soft/30">
+    <div class="max-w-5xl mx-auto px-5 pt-6 pb-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-gold-soft/20 border border-gold-soft/50 text-gold-soft flex items-center justify-center font-display font-bold text-2xl">
+            SH
+          </div>
+          <div>
+            <h1 class="font-display text-3xl font-bold tracking-wide leading-none">Sync Habit</h1>
+            <p class="text-[11px] text-choco-200 mt-1 tracking-wide" id="t-subtitle">Kalender, Keuangan & Kebiasaan Harian</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="cloud-status" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 border border-white/15 text-choco-100">
+            ● Lokal
+          </span>
+          <button onclick="openTutorial()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold transition border border-white/15" title="Panduan">
+            ? <span id="t-guide-btn">Panduan</span>
+          </button>
+          <button onclick="openRecap()" class="px-3 py-1.5 rounded-full bg-gold-soft text-choco-950 hover:brightness-105 text-xs font-bold shadow transition">
+            <span id="t-recap-btn">Rekap</span>
+          </button>
+          <button onclick="toggleLang()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold transition border border-white/15" id="lang-btn">
+            ID
+          </button>
+          <button onclick="toggleTheme()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs transition border border-white/15" id="theme-btn">
+            ☾
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+        <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-gold-soft/25">
+          <p class="text-[10px] text-choco-200 uppercase tracking-widest" id="t-card-balance">Saldo Saat Ini</p>
+          <p class="font-display text-2xl font-bold mt-1" id="stat-balance">Rp 0</p>
+        </div>
+        <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-gold-soft/25">
+          <p class="text-[10px] text-choco-200 uppercase tracking-widest" id="t-card-tasks">Jadwal Aktif</p>
+          <p class="font-display text-2xl font-bold mt-1" id="stat-tasks">0</p>
+        </div>
+        <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-gold-soft/25">
+          <p class="text-[10px] text-choco-200 uppercase tracking-widest" id="t-card-habit">Total Habit</p>
+          <p class="font-display text-2xl font-bold mt-1 text-gold-soft" id="stat-habits">0</p>
+        </div>
+        <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-gold-soft/25">
+          <p class="text-[10px] text-choco-200 uppercase tracking-widest" id="t-card-badges">Pencapaian</p>
+          <p class="font-display text-2xl font-bold mt-1" id="stat-badges">0 / 4</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="max-w-5xl mx-auto px-4 -mt-4">
+    <div class="bg-white/95 dark:bg-choco-900/95 backdrop-blur rounded-2xl shadow-md p-1.5 flex overflow-x-auto gap-1 border border-choco-200/70 dark:border-choco-700/70">
+      <button onclick="switchTab('calendar')" data-tab="calendar" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition bg-choco-800 text-choco-50">Kalender</button>
+      <button onclick="switchTab('finance')" data-tab="finance" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-choco-700 dark:text-choco-200 hover:bg-choco-100 dark:hover:bg-choco-800">Keuangan</button>
+      <button onclick="switchTab('habits')" data-tab="habits" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-choco-700 dark:text-choco-200 hover:bg-choco-100 dark:hover:bg-choco-800">Habit & Grafik</button>
+      <button onclick="switchTab('journal')" data-tab="journal" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-choco-700 dark:text-choco-200 hover:bg-choco-100 dark:hover:bg-choco-800">Jurnal</button>
+      <button onclick="switchTab('badges')" data-tab="badges" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-choco-700 dark:text-choco-200 hover:bg-choco-100 dark:hover:bg-choco-800">Lencana</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 mt-5 space-y-5">
+
+    <!-- Calendar Tab -->
+    <section id="tab-calendar" class="tab-panel tab-fade">
+      <div class="bg-white/95 dark:bg-choco-900/90 rounded-3xl p-5 shadow-sm border border-choco-200/70 dark:border-choco-700/70">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display text-2xl font-bold text-choco-900 dark:text-gold-soft" id="t-cal-title">Jadwal & Tugas</h2>
+          <button onclick="openManualModal('task')" class="px-3.5 py-2 rounded-xl bg-choco-800 text-choco-50 text-xs font-bold hover:brightness-110 transition">+ <span id="t-add-task">Tambah</span></button>
+        </div>
+        <div id="task-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Finance Tab -->
+    <section id="tab-finance" class="tab-panel tab-fade hidden">
+      <div class="bg-white/95 dark:bg-choco-900/90 rounded-3xl p-5 shadow-sm border border-choco-200/70 dark:border-choco-700/70">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display text-2xl font-bold text-choco-900 dark:text-gold-soft" id="t-fin-title">Catatan Keuangan</h2>
+          <button onclick="openManualModal('finance')" class="px-3.5 py-2 rounded-xl bg-gold-soft text-choco-950 text-xs font-bold hover:brightness-105 transition">+ <span id="t-add-fin">Catat</span></button>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="rounded-2xl p-3.5 bg-choco-50 dark:bg-choco-950/60 border border-choco-200 dark:border-choco-700">
+            <p class="text-xs text-choco-600 dark:text-choco-300 font-semibold" id="t-income">Pemasukan</p>
+            <p class="font-display text-xl font-bold text-emerald-800 dark:text-emerald-400 mt-1" id="fin-income">Rp 0</p>
+          </div>
+          <div class="rounded-2xl p-3.5 bg-choco-50 dark:bg-choco-950/60 border border-choco-200 dark:border-choco-700">
+            <p class="text-xs text-choco-600 dark:text-choco-300 font-semibold" id="t-expense">Pengeluaran</p>
+            <p class="font-display text-xl font-bold text-rose-800 dark:text-rose-400 mt-1" id="fin-expense">Rp 0</p>
+          </div>
+        </div>
+        <div id="finance-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Custom Habit Tracker + Chart Tab -->
+    <section id="tab-habits" class="tab-panel tab-fade hidden space-y-5">
+      <div class="bg-white/95 dark:bg-choco-900/90 rounded-3xl p-5 shadow-sm border border-choco-200/70 dark:border-choco-700/70">
+        <h2 class="font-display text-2xl font-bold text-choco-900 dark:text-gold-soft mb-1" id="t-hab-title">Kebiasaan Harian</h2>
+        <p class="text-xs text-choco-500 dark:text-choco-300 mb-4" id="t-hab-sub">Tambahkan habit sesuai targetmu dan pantau progresnya dalam grafik.</p>
+
+        <div class="flex flex-wrap gap-2 mb-4">
+          <input id="habit-name-input" type="text" class="flex-1 min-w-[180px] rounded-xl px-3.5 py-2.5 text-sm bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700 focus:outline-none focus:ring-2 focus:ring-gold-soft" placeholder="Nama habit (contoh: Baca buku 20 menit)" />
+          <select id="habit-freq-input" class="rounded-xl px-3 py-2.5 text-sm bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700">
+            <option value="Harian">Harian</option>
+            <option value="Mingguan">Mingguan</option>
+          </select>
+          <button onclick="addHabit()" class="px-4 py-2.5 rounded-xl bg-choco-800 text-choco-50 text-xs font-bold hover:brightness-110 transition">+ Tambah Habit</button>
+        </div>
+
+        <div id="habit-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-white/95 dark:bg-choco-900/90 rounded-3xl p-5 shadow-sm border border-choco-200/70 dark:border-choco-700/70">
+        <h3 class="font-display text-xl font-bold text-choco-900 dark:text-gold-soft mb-3">Grafik Konsistensi 7 Hari Terakhir</h3>
+        <div id="habit-chart" class="flex items-end justify-between gap-2 h-36 pt-4 px-2 border-b border-choco-200 dark:border-choco-700"></div>
+        <div id="habit-chart-labels" class="flex justify-between gap-2 px-2 mt-2 text-[11px] text-choco-500 dark:text-choco-300"></div>
+      </div>
+
+      <div class="bg-white/95 dark:bg-choco-900/90 rounded-3xl p-5 shadow-sm border border-choco-200/70 dark:border-choco-700/70">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-display text-xl font-bold text-choco-900 dark:text-gold-soft">Peta Aktivitas 1 Tahun</h3>
+          <span class="text-xs text-choco-500 dark:text-choco-300" id="t-hab-count">0 hari aktif</span>
+        </div>
+        <div class="overflow-x-auto pb-2">
+          <div id="heatmap" class="grid grid-flow-col grid-rows-7 gap-1 w-max"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Weekly Journal Tab -->
+    <section id="tab-journal" class="tab-panel tab-fade hidden">
+      <div class="bg-white/95 dark:bg-choco-900/90 rounded-3xl p-5 shadow-sm border border-choco-200/70 dark:border-choco-700/70">
+        <h2 class="font-display text-2xl font-bold text-choco-900 dark:text-gold-soft mb-1" id="t-jour-title">Jurnal Mingguan</h2>
+        <p class="text-xs text-choco-500 dark:text-choco-300 mb-4" id="t-jour-sub">Isi minimal seminggu sekali untuk refleksi diri & sinkron kalender.</p>
+        <textarea id="journal-input" rows="4" class="w-full rounded-2xl p-3.5 text-sm bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700 focus:outline-none focus:ring-2 focus:ring-gold-soft" placeholder="Apa hal terbaik atau pelajaran minggu ini?"></textarea>
+        <div class="flex justify-end mt-2.5">
+          <button onclick="saveJournal()" class="px-4 py-2 rounded-xl bg-choco-800 text-choco-50 text-xs font-bold hover:brightness-110 transition" id="t-save-jour">Simpan Jurnal</button>
+        </div>
+        <div id="journal-list" class="space-y-2.5 mt-5"></div>
+      </div>
+    </section>
+
+    <!-- Achievements Tab -->
+    <section id="tab-badges" class="tab-panel tab-fade hidden">
+      <div class="bg-white/95 dark:bg-choco-900/90 rounded-3xl p-5 shadow-sm border border-choco-200/70 dark:border-choco-700/70">
+        <h2 class="font-display text-2xl font-bold text-choco-900 dark:text-gold-soft mb-4" id="t-bad-title">Pencapaian Kamu</h2>
+        <div id="badge-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Quick Input Bar -->
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[94%] max-w-2xl z-30">
+    <div class="bg-white/95 dark:bg-choco-900/95 backdrop-blur-lg rounded-2xl shadow-2xl border border-choco-200 dark:border-choco-700 p-2 flex items-center gap-2">
+      <button onclick="startVoice()" id="voice-btn" class="w-11 h-11 rounded-xl bg-choco-800 text-choco-50 flex items-center justify-center text-sm font-bold hover:brightness-110 transition shrink-0" title="Input Suara">
+        MIC
+      </button>
+      <input id="quick-input" type="text" class="flex-1 bg-transparent text-sm px-2 focus:outline-none placeholder:text-choco-400" placeholder="Contoh: Beli kopi 25rb atau Rapat jam 3" onkeydown="if(event.key==='Enter') processQuickInput()" />
+      <button onclick="processQuickInput()" class="px-4 h-11 rounded-xl bg-gold-soft text-choco-950 font-bold text-xs hover:brightness-105 transition shrink-0" id="t-send">
+        Kirim
+      </button>
+    </div>
+  </div>
+
+  <!-- Manual Input Modal -->
+  <div id="manual-modal" class="fixed inset-0 bg-choco-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-choco-900 rounded-3xl p-5 w-full max-w-sm shadow-2xl border border-choco-200 dark:border-choco-700">
+      <h3 class="font-display text-xl font-bold text-choco-900 dark:text-gold-soft mb-3">Tambah Data</h3>
+      <input id="modal-text" type="text" class="w-full rounded-xl p-3 text-sm bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700 mb-2.5" placeholder="Judul / Deskripsi" />
+      <input id="modal-amount" type="number" class="w-full rounded-xl p-3 text-sm bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700 mb-2.5 hidden" placeholder="Nominal (Rp)" />
+      <select id="modal-fin-type" class="w-full rounded-xl p-3 text-sm bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700 mb-3 hidden">
+        <option value="expense">Pengeluaran / Expense</option>
+        <option value="income">Pemasukan / Income</option>
+      </select>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeManualModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-choco-500 hover:bg-choco-100 dark:hover:bg-choco-800">Batal</button>
+        <button onclick="saveManualModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-choco-800 text-choco-50">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weekly Recap Modal -->
+  <div id="recap-modal" class="fixed inset-0 batik-header z-50 hidden flex-col items-center justify-center p-6 text-choco-50 text-center">
+    <button onclick="closeRecap()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
+    <p class="text-[11px] uppercase tracking-[0.25em] text-gold-soft font-bold mb-2">Rekap Mingguan</p>
+    <h2 class="font-display text-4xl font-bold mb-6" id="recap-slide-title">Ringkasan Minggu Ini</h2>
+    <div id="recap-slide-body" class="bg-white/10 backdrop-blur rounded-3xl p-6 max-w-sm w-full border border-gold-soft/30 text-base font-medium mb-6"></div>
+    <button onclick="nextRecapSlide()" class="px-6 py-3 rounded-full bg-gold-soft text-choco-950 font-bold text-xs tracking-wide hover:brightness-105 transition" id="recap-next-btn">Lanjut</button>
+  </div>
+
+  <!-- Tutorial & Recovery Modal -->
+  <div id="tutorial-modal" class="fixed inset-0 bg-choco-950/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-choco-900 rounded-3xl p-6 w-full max-w-lg max-h-[85vh] overflow-y-auto shadow-2xl border border-choco-200 dark:border-choco-700">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-2xl font-bold text-choco-900 dark:text-gold-soft">Panduan & Pemulihan Data</h3>
+        <button onclick="closeTutorial()" class="text-sm font-bold text-choco-500 hover:text-choco-900 dark:hover:text-white">✕</button>
+      </div>
+      <div class="space-y-4 text-xs leading-relaxed text-choco-700 dark:text-choco-200">
+        <div>
+          <p class="font-bold text-sm text-choco-900 dark:text-gold-soft mb-1">1. Mulai dari Kosong</p>
+          <p>Semua data awal diatur 0 agar aplikasi terasa baru. Tambahkan jadwal, catatan keuangan, habit, dan jurnal sesuai kebutuhanmu.</p>
+        </div>
+        <div>
+          <p class="font-bold text-sm text-choco-900 dark:text-gold-soft mb-1">2. Habit Tracker & Grafik</p>
+          <p>Buka tab <b>Habit & Grafik</b> untuk membuat kebiasaan baru (harian atau mingguan). Centang habit yang sudah selesai hari ini untuk langsung memperbarui grafik 7 hari dan peta aktivitas 1 tahun.</p>
+        </div>
+        <div>
+          <p class="font-bold text-sm text-choco-900 dark:text-gold-soft mb-1">3. Keamanan Data & Pemulihan Jika Ter-reset</p>
+          <p>Jika data lokal terhapus karena ganti browser atau pembersihan cache, lakukan langkah berikut:</p>
+          <ul class="list-disc pl-5 mt-1 space-y-1">
+            <li><b>Gunakan Backup JSON:</b> klik tombol <b>Ekspor Backup</b> di bawah secara berkala. Jika ter-reset, klik <b>Impor Backup</b> dan pilih file cadanganmu.</li>
+            <li><b>Gunakan Database Online (Firebase):</b> konfigurasi Firebase sudah terpasang sehingga data tersimpan ke <i>cloud</i> dan akan dimuat kembali saat dibuka.</li>
+          </ul>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-choco-200 dark:border-choco-700">
+          <button onclick="exportBackup()" class="px-3.5 py-2 rounded-xl bg-choco-800 text-choco-50 font-bold hover:brightness-110">Ekspor Backup (.json)</button>
+          <label class="px-3.5 py-2 rounded-xl bg-gold-soft text-choco-950 font-bold hover:brightness-105 cursor-pointer">
+            Impor Backup (.json)
+            <input type="file" accept="application/json" onchange="importBackup(event)" class="hidden" />
+          </label>
+          <button onclick="resetAllData()" class="px-3.5 py-2 rounded-xl border border-rose-300 text-rose-700 dark:text-rose-400 font-bold hover:bg-rose-50 dark:hover:bg-rose-950/30">Reset Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCsUg2UFUPIF8oz6ubyl26dyiJnsl5NQlY",
+      authDomain: "synchabitt.firebaseapp.com",
+      projectId: "synchabitt",
+      storageBucket: "synchabitt.firebasestorage.app",
+      messagingSenderId: "240927282786",
+      appId: "1:240927282786:web:b4658662a418b4b95b233b",
+      measurementId: "G-T18Y81VTB3"
+    };
+
+    const statusEl = document.getElementById('cloud-status');
+    window.cloudSave = async () => {};
+
+    if (firebaseConfig.apiKey && firebaseConfig.projectId) {
+      try {
+        const app = initializeApp(firebaseConfig);
+        if (typeof window !== "undefined") {
+          try { getAnalytics(app); } catch (_) {}
+        }
+        const db = getFirestore(app);
+        const ref = doc(db, "synchabit", "user_default");
+
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          window.applyCloudState(snap.data());
+        }
+        statusEl.textContent = "● Online";
+        statusEl.className = "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-900/60 border border-emerald-400/40 text-emerald-200";
+
+        window.cloudSave = async (data) => {
+          try {
+            await setDoc(ref, data);
+          } catch (e) {
+            console.warn("Gagal sinkronisasi ke cloud:", e);
+          }
+        };
+      } catch (e) {
+        statusEl.textContent = "● Lokal";
+        console.warn("Firebase belum aktif:", e);
+      }
+    }
+  </script>
+
+  <script>
+    const STORAGE_KEY = 'syncHabitBrokenChoco_v1';
+
+    const emptyState = {
+      lang: 'id',
+      dark: false,
+      tasks: [],
+      finance: [],
+      habits: [],
+      journals: []
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(emptyState));
+
+    window.applyCloudState = function(cloudData) {
+      if (!cloudData) return;
+      state = { ...JSON.parse(JSON.stringify(emptyState)), ...cloudData };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (window.cloudSave) window.cloudSave(state);
+      renderAll();
+    }
+
+    function formatRp(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function todayStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function toggleTheme() {
+      state.dark = !state.dark;
+      document.documentElement.classList.toggle('dark', state.dark);
+      document.getElementById('theme-btn').textContent = state.dark ? '☀' : '☾';
+      saveState();
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'id' ? 'en' : 'id';
+      document.getElementById('lang-btn').textContent = state.lang.toUpperCase();
+      document.getElementById('t-subtitle').textContent = state.lang === 'id'
+        ? 'Kalender, Keuangan & Kebiasaan Harian'
+        : 'Calendar, Finance & Daily Habits';
+      document.getElementById('t-guide-btn').textContent = state.lang === 'id' ? 'Panduan' : 'Guide';
+      document.getElementById('t-recap-btn').textContent = state.lang === 'id' ? 'Rekap' : 'Recap';
+      saveState();
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        if (b.dataset.tab === name) {
+          b.className = 'tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition bg-choco-800 text-choco-50';
+        } else {
+          b.className = 'tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-choco-700 dark:text-choco-200 hover:bg-choco-100 dark:hover:bg-choco-800';
+        }
+      });
+    }
+
+    function getDayHabitCount(dateStr) {
+      return state.habits.filter(h => h.logs && h.logs[dateStr]).length;
+    }
+
+    function renderAll() {
+      const income = state.finance.filter(f => f.type === 'income').reduce((a, b) => a + Number(b.amount), 0);
+      const expense = state.finance.filter(f => f.type === 'expense').reduce((a, b) => a + Number(b.amount), 0);
+      document.getElementById('stat-balance').textContent = formatRp(income - expense);
+      document.getElementById('fin-income').textContent = formatRp(income);
+      document.getElementById('fin-expense').textContent = formatRp(expense);
+      document.getElementById('stat-tasks').textContent = state.tasks.filter(t => !t.done).length;
+      document.getElementById('stat-habits').textContent = state.habits.length;
+
+      const taskEl = document.getElementById('task-list');
+      taskEl.innerHTML = state.tasks.length === 0
+        ? `<p class="text-xs text-choco-400 py-6 text-center">Belum ada jadwal. Tambahkan lewat tombol + atau kolom cepat di bawah.</p>`
+        : state.tasks.map(t => `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-choco-50 dark:bg-choco-950/60 border border-choco-200/70 dark:border-choco-700">
+            <button onclick="toggleTask(${t.id})" class="flex items-center gap-3 text-left flex-1">
+              <span class="w-5 h-5 rounded border flex items-center justify-center text-xs ${t.done ? 'bg-choco-800 border-choco-800 text-gold-soft' : 'border-choco-400'}">${t.done ? '✓' : ''}</span>
+              <div>
+                <p class="text-sm font-semibold ${t.done ? 'line-through text-choco-400' : ''}">${t.title}</p>
+                <p class="text-[11px] text-choco-400">${t.date}</p>
+              </div>
+            </button>
+            <button onclick="deleteTask(${t.id})" class="text-xs text-rose-700 dark:text-rose-400 px-2 py-1 rounded-lg">Hapus</button>
+          </div>
+        `).join('');
+
+      const finEl = document.getElementById('finance-list');
+      finEl.innerHTML = state.finance.length === 0
+        ? `<p class="text-xs text-choco-400 py-6 text-center">Belum ada transaksi tercatat.</p>`
+        : state.finance.map(f => `
+          <div class="flex items-center justify-between p-3.5 rounded-2xl bg-choco-50 dark:bg-choco-950/60 border border-choco-200/70 dark:border-choco-700">
+            <div>
+              <p class="text-sm font-semibold">${f.title}</p>
+              <p class="text-[11px] text-choco-400">${f.date}</p>
+            </div>
+            <span class="font-display font-bold text-lg ${f.type === 'income' ? 'text-emerald-800 dark:text-emerald-400' : 'text-rose-800 dark:text-rose-400'}">
+              ${f.type === 'income' ? '+' : '-'}${formatRp(f.amount)}
+            </span>
+          </div>
+        `).join('');
+
+      const today = todayStr();
+      const habEl = document.getElementById('habit-list');
+      habEl.innerHTML = state.habits.length === 0
+        ? `<p class="text-xs text-choco-400 py-6 text-center">Belum ada habit. Buat target kebiasaan pertamamu di atas.</p>`
+        : state.habits.map(h => {
+            const checked = h.logs && h.logs[today];
+            const totalDone = h.logs ? Object.values(h.logs).filter(Boolean).length : 0;
+            return `
+              <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-choco-50 dark:bg-choco-950/60 border border-choco-200/70 dark:border-choco-700">
+                <button onclick="toggleHabitToday(${h.id})" class="flex items-center gap-3 text-left flex-1">
+                  <span class="w-6 h-6 rounded-lg border flex items-center justify-center text-xs font-bold ${checked ? 'bg-choco-800 border-choco-800 text-gold-soft' : 'border-choco-400'}">${checked ? '✓' : ''}</span>
+                  <div>
+                    <p class="text-sm font-semibold">${h.name}</p>
+                    <p class="text-[11px] text-choco-400">${h.freq} • ${totalDone} kali selesai</p>
+                  </div>
+                </button>
+                <button onclick="deleteHabit(${h.id})" class="text-xs text-rose-700 dark:text-rose-400 px-2 py-1 rounded-lg">Hapus</button>
+              </div>
+            `;
+          }).join('');
+
+      const chartEl = document.getElementById('habit-chart');
+      const labelsEl = document.getElementById('habit-chart-labels');
+      const now = new Date();
+      let maxVal = Math.max(1, state.habits.length);
+      let bars = '';
+      let labels = '';
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        const count = getDayHabitCount(key);
+        const pct = Math.round((count / maxVal) * 100);
+        bars += `
+          <div class="flex-1 flex flex-col items-center justify-end h-full">
+            <span class="text-[10px] font-bold text-choco-600 dark:text-choco-300 mb-1">${count}</span>
+            <div class="w-full max-w-[34px] rounded-t-lg transition-all duration-300 ${count > 0 ? 'bg-choco-700 dark:bg-gold-soft' : 'bg-choco-200 dark:bg-choco-800'}" style="height: ${Math.max(pct, 6)}%"></div>
+          </div>`;
+        labels += `<span class="flex-1 text-center">${d.toLocaleDateString('id-ID', { weekday: 'short' })}</span>`;
+      }
+      chartEl.innerHTML = bars;
+      labelsEl.innerHTML = labels;
+
+      const heatEl = document.getElementById('heatmap');
+      let cells = '';
+      let activeDays = 0;
+      for (let i = 363; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        const c = getDayHabitCount(key);
+        if (c > 0) activeDays++;
+        const lvl = c === 0 ? 0 : (c === 1 ? 1 : (c === 2 ? 2 : 3));
+        const colors = [
+          'bg-choco-200/70 dark:bg-choco-800',
+          'bg-choco-400 dark:bg-choco-600',
+          'bg-choco-600 dark:bg-gold-deep',
+          'bg-choco-900 dark:bg-gold-soft'
+        ];
+        cells += `<div title="${key}: ${c} habit" class="heat-cell ${colors[lvl]}"></div>`;
+      }
+      heatEl.innerHTML = cells;
+      document.getElementById('t-hab-count').textContent = `${activeDays} hari aktif`;
+
+      const jourEl = document.getElementById('journal-list');
+      jourEl.innerHTML = state.journals.length === 0
+        ? `<p class="text-xs text-choco-400 py-4 text-center">Belum ada catatan jurnal minggu ini.</p>`
+        : state.journals.map(j => `
+          <div class="p-3.5 rounded-2xl bg-choco-50 dark:bg-choco-950/60 border border-choco-200/70 dark:border-choco-700">
+            <p class="text-[11px] font-bold text-gold-deep dark:text-gold-soft mb-1">${j.date}</p>
+            <p class="text-sm leading-relaxed">${j.text}</p>
+          </div>
+        `).join('');
+
+      const badges = [
+        { title: 'Langkah Pertama', desc: 'Tambahkan minimal 1 jadwal', ok: state.tasks.length >= 1 },
+        { title: 'Disiplin Finansial', desc: 'Catat minimal 1 transaksi', ok: state.finance.length >= 1 },
+        { title: 'Pembangun Kebiasaan', desc: 'Buat & selesaikan 1 habit', ok: activeDays >= 1 },
+        { title: 'Refleksi Diri', desc: 'Tulis minimal 1 jurnal', ok: state.journals.length >= 1 }
+      ];
+      document.getElementById('stat-badges').textContent = badges.filter(b => b.ok).length + ' / ' + badges.length;
+      document.getElementById('badge-list').innerHTML = badges.map(b => `
+        <div class="p-4 rounded-2xl border ${b.ok ? 'bg-choco-50 dark:bg-choco-950/60 border-gold-soft' : 'bg-choco-50/40 dark:bg-choco-950/30 border-choco-200/60 dark:border-choco-800 opacity-55'}">
+          <p class="font-display font-bold text-lg text-choco-900 dark:text-gold-soft">${b.ok ? '✓ ' : '○ '}${b.title}</p>
+          <p class="text-xs text-choco-500 dark:text-choco-300 mt-0.5">${b.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function addHabit() {
+      const nameInp = document.getElementById('habit-name-input');
+      const freq = document.getElementById('habit-freq-input').value;
+      const name = nameInp.value.trim();
+      if (!name) return;
+      state.habits.unshift({ id: Date.now(), name, freq, logs: {} });
+      nameInp.value = '';
+      saveState();
+    }
+    function toggleHabitToday(id) {
+      const h = state.habits.find(x => x.id === id);
+      if (!h) return;
+      if (!h.logs) h.logs = {};
+      const key = todayStr();
+      h.logs[key] = !h.logs[key];
+      saveState();
+    }
+    function deleteHabit(id) {
+      state.habits = state.habits.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) t.done = !t.done;
+      saveState();
+    }
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+    }
+    function saveJournal() {
+      const inp = document.getElementById('journal-input');
+      if (!inp.value.trim()) return;
+      state.journals.unshift({ id: Date.now(), date: todayStr(), text: inp.value.trim() });
+      inp.value = '';
+      saveState();
+    }
+
+    let modalMode = 'task';
+    function openManualModal(mode) {
+      modalMode = mode;
+      document.getElementById('manual-modal').classList.remove('hidden');
+      document.getElementById('manual-modal').classList.add('flex');
+      document.getElementById('modal-amount').classList.toggle('hidden', mode !== 'finance');
+      document.getElementById('modal-fin-type').classList.toggle('hidden', mode !== 'finance');
+    }
+    function closeManualModal() {
+      document.getElementById('manual-modal').classList.add('hidden');
+      document.getElementById('manual-modal').classList.remove('flex');
+    }
+    function saveManualModal() {
+      const text = document.getElementById('modal-text').value.trim();
+      if (!text) return;
+      if (modalMode === 'task') {
+        state.tasks.unshift({ id: Date.now(), title: text, date: todayStr(), done: false });
+      } else {
+        const amount = Number(document.getElementById('modal-amount').value || 0);
+        const type = document.getElementById('modal-fin-type').value;
+        state.finance.unshift({ id: Date.now(), title: text, amount, type, date: todayStr() });
+      }
+      document.getElementById('modal-text').value = '';
+      document.getElementById('modal-amount').value = '';
+      closeManualModal();
+      saveState();
+    }
+
+    function processQuickInput() {
+      const inp = document.getElementById('quick-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const moneyMatch = txt.match(/(\d+)\s*(rb|k|ribu|jt|juta)?/i);
+      const isMoney = /beli|bayar|makan|kopi|gaji|bonus|income|spent|buy|coffee/i.test(txt) && moneyMatch;
+      if (isMoney) {
+        let amt = Number(moneyMatch[1]);
+        const unit = (moneyMatch[2] || '').toLowerCase();
+        if (unit === 'rb' || unit === 'k' || unit === 'ribu') amt *= 1000;
+        if (unit === 'jt' || unit === 'juta') amt *= 1000000;
+        const type = /gaji|bonus|income|terima/i.test(txt) ? 'income' : 'expense';
+        state.finance.unshift({ id: Date.now(), title: txt, amount: amt, type, date: todayStr() });
+        switchTab('finance');
+      } else {
+        state.tasks.unshift({ id: Date.now(), title: txt, date: todayStr(), done: false });
+        switchTab('calendar');
+      }
+      inp.value = '';
+      saveState();
+    }
+
+    function startVoice() {
+      const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Speech) {
+        alert('Browser belum mendukung input suara.');
+        return;
+      }
+      const rec = new Speech();
+      rec.lang = state.lang === 'id' ? 'id-ID' : 'en-US';
+      const btn = document.getElementById('voice-btn');
+      btn.textContent = '...';
+      rec.onresult = (e) => {
+        document.getElementById('quick-input').value = e.results[0][0].transcript;
+        processQuickInput();
+      };
+      rec.onend = () => { btn.textContent = 'MIC'; };
+      rec.start();
+    }
+
+    function openTutorial() {
+      document.getElementById('tutorial-modal').classList.remove('hidden');
+      document.getElementById('tutorial-modal').classList.add('flex');
+    }
+    function closeTutorial() {
+      document.getElementById('tutorial-modal').classList.add('hidden');
+      document.getElementById('tutorial-modal').classList.remove('flex');
+    }
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `sync-habit-backup-${todayStr()}.json`;
+      a.click();
+    }
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = { ...JSON.parse(JSON.stringify(emptyState)), ...parsed };
+          saveState();
+          alert('Data berhasil dipulihkan!');
+          closeTutorial();
+        } catch {
+          alert('File backup tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+    }
+    function resetAllData() {
+      if (confirm('Yakin ingin mengosongkan semua data kembali ke 0? Pastikan kamu sudah ekspor backup jika perlu.')) {
+        state = JSON.parse(JSON.stringify(emptyState));
+        saveState();
+        closeTutorial();
+      }
+    }
+
+    let recapIdx = 0;
+    function getRecapSlides() {
+      const doneTasks = state.tasks.filter(t => t.done).length;
+      const totalExp = state.finance.filter(f => f.type === 'expense').reduce((a, b) => a + Number(b.amount), 0);
+      return [
+        { title: 'Produktivitas', body: `${doneTasks} tugas telah diselesaikan.` },
+        { title: 'Habit Tracker', body: `${state.habits.length} kebiasaan aktif yang sedang kamu bangun.` },
+        { title: 'Keuangan', body: `Total pengeluaran tercatat: ${formatRp(totalExp)}` }
+      ];
+    }
+    function openRecap() {
+      recapIdx = 0;
+      document.getElementById('recap-modal').classList.remove('hidden');
+      document.getElementById('recap-modal').classList.add('flex');
+      showRecapSlide();
+    }
+    function closeRecap() {
+      document.getElementById('recap-modal').classList.add('hidden');
+      document.getElementById('recap-modal').classList.remove('flex');
+    }
+    function showRecapSlide() {
+      const slides = getRecapSlides();
+      document.getElementById('recap-slide-title').textContent = slides[recapIdx].title;
+      document.getElementById('recap-slide-body').textContent = slides[recapIdx].body;
+      document.getElementById('recap-next-btn').textContent = recapIdx === slides.length - 1 ? 'Selesai' : 'Lanjut';
+    }
+    function nextRecapSlide() {
+      const slides = getRecapSlides();
+      if (recapIdx < slides.length - 1) {
+        recapIdx++;
+        showRecapSlide();
+      } else {
+        closeRecap();
+      }
+    }
+
+    document.documentElement.classList.toggle('dark', state.dark);
+    document.getElementById('theme-btn').textContent = state.dark ? '☀' : '☾';
+    renderAll();
+
+    if (new Date().getDay() === 5) {
+      const k = todayStr();
+      if (localStorage.getItem('recapShownDate') !== k) {
+        localStorage.setItem('recapShownDate', k);
+        setTimeout(openRecap, 800);
+      }
+    }
+  </script>
+</body>
+</html>
