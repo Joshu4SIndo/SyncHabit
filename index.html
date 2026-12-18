@@ -143,15 +143,16 @@
   <!-- Main Content -->
   <main class="max-w-5xl mx-auto px-4 mt-5 space-y-5">
 
-    <!-- Active Reminder Alert Banner -->
-    <div id="reminder-banner" class="hidden bg-choco-900 text-choco-50 border border-gold-soft rounded-2xl p-4 shadow-lg flex flex-wrap items-center justify-between gap-3">
+    <!-- Persistent Ringing Reminder Banner (Stays until manually stopped) -->
+    <div id="reminder-banner" class="hidden bg-choco-900 text-choco-50 border-2 border-gold-soft rounded-2xl p-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p class="text-[10px] uppercase tracking-widest text-gold-soft font-bold">Pengingat Jadwal</p>
+        <p class="text-[10px] uppercase tracking-widest text-gold-soft font-bold">Pengingat Sedang Berbunyi</p>
         <p id="reminder-banner-text" class="text-sm font-semibold mt-0.5"></p>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="playSoundPreview(currentAlertSound)" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">Bunyikan Lagi</button>
-        <button onclick="dismissReminderBanner()" class="px-3 py-1.5 rounded-xl bg-gold-soft text-choco-950 text-xs font-bold">Tutup</button>
+        <button onclick="stopContinuousAlarm()" class="px-4 py-2 rounded-xl bg-gold-soft text-choco-950 text-xs font-bold hover:brightness-105 transition">
+          Matikan Bunyi
+        </button>
       </div>
     </div>
 
@@ -326,7 +327,7 @@
     </div>
   </div>
 
-  <!-- Manual Input Modal (With Date, Time, Repeat Count, Interval & Sound for Tasks) -->
+  <!-- Manual Input Modal -->
   <div id="manual-modal" class="fixed inset-0 bg-choco-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white dark:bg-choco-900 rounded-3xl p-5 w-full max-w-md shadow-2xl border border-choco-200 dark:border-choco-700 max-h-[90vh] overflow-y-auto">
       <h3 class="font-display text-2xl font-bold text-choco-900 dark:text-gold-soft mb-3" id="manual-modal-title">Tambah Data</h3>
@@ -334,7 +335,6 @@
       <label class="block text-[11px] font-bold text-choco-600 dark:text-choco-300 mb-1">Judul / Deskripsi</label>
       <input id="modal-text" type="text" class="w-full rounded-xl p-3 text-sm bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700 mb-3" placeholder="Contoh: Rapat evaluasi proyek" />
 
-      <!-- Task Scheduling & Reminder Controls -->
       <div id="modal-task-fields" class="space-y-3 mb-3">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -349,15 +349,15 @@
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[11px] font-bold text-choco-600 dark:text-choco-300 mb-1">Berapa Kali Bunyi</label>
+            <label class="block text-[11px] font-bold text-choco-600 dark:text-choco-300 mb-1">Sesi Pemicu</label>
             <select id="modal-task-repeat" class="w-full rounded-xl p-2.5 text-xs bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700">
-              <option value="1">1 kali</option>
-              <option value="2">2 kali</option>
-              <option value="3">3 kali</option>
+              <option value="1">1 sesi</option>
+              <option value="2">2 sesi</option>
+              <option value="3">3 sesi</option>
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-choco-600 dark:text-choco-300 mb-1">Jeda Pengulangan</label>
+            <label class="block text-[11px] font-bold text-choco-600 dark:text-choco-300 mb-1">Jeda Antar-Sesi</label>
             <select id="modal-task-interval" class="w-full rounded-xl p-2.5 text-xs bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700">
               <option value="1">Tiap 1 menit</option>
               <option value="5" selected>Tiap 5 menit</option>
@@ -367,7 +367,7 @@
         </div>
 
         <div>
-          <label class="block text-[11px] font-bold text-choco-600 dark:text-choco-300 mb-1">Setelan Bunyi</label>
+          <label class="block text-[11px] font-bold text-choco-600 dark:text-choco-300 mb-1">Setelan Bunyi (Berulang Sampai Dimatikan)</label>
           <div class="flex gap-2">
             <select id="modal-task-sound" class="flex-1 rounded-xl p-2.5 text-xs bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700">
               <option value="chime">Nada Lembut (Chime)</option>
@@ -375,14 +375,13 @@
               <option value="double">Nada Ganda (Double Tone)</option>
               <option value="silent">Tanpa Suara (Silent)</option>
             </select>
-            <button type="button" onclick="playSoundPreview(document.getElementById('modal-task-sound').value)" class="px-3 rounded-xl bg-choco-100 dark:bg-choco-800 text-xs font-bold border border-choco-200 dark:border-choco-700">
+            <button type="button" onclick="playSoundOnce(document.getElementById('modal-task-sound').value)" class="px-3 rounded-xl bg-choco-100 dark:bg-choco-800 text-xs font-bold border border-choco-200 dark:border-choco-700">
               Tes Bunyi
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Finance Controls -->
       <div id="modal-fin-fields" class="space-y-2.5 mb-3 hidden">
         <input id="modal-amount" type="number" class="w-full rounded-xl p-3 text-sm bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700" placeholder="Nominal (Rp)" />
         <select id="modal-fin-type" class="w-full rounded-xl p-3 text-sm bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700">
@@ -420,12 +419,12 @@
           <ul class="list-disc pl-5 space-y-1.5">
             <li><b>Pemasukan:</b> angka nominal + kata kunci <i>gaji, bonus, income, terima, masuk, dapat, pemasukan</i>. Contoh: <code>Gaji masuk 500rb</code>.</li>
             <li><b>Pengeluaran:</b> angka nominal + kata kunci <i>beli, bayar, makan, kopi, keluar, jajan, ongkos, spent, buy, coffee</i>. Contoh: <code>Beli kopi 25rb</code>.</li>
-            <li><b>Tugas / Jadwal & Jam:</b> tulis kegiatan dan jamnya (misalnya <code>Rapat jam 16:30</code> atau <code>Besok jam 09:00 setor laporan</code>), lalu kamu bisa mengubah jumlah bunyi & jenis suaranya di jadwal tersebut.</li>
+            <li><b>Tugas / Jadwal & Jam:</b> tulis kegiatan dan jamnya (misalnya <code>Rapat jam 16:30</code> atau <code>Besok jam 09:00 setor laporan</code>).</li>
           </ul>
         </div>
         <div>
-          <p class="font-bold text-sm text-choco-900 dark:text-gold-soft mb-1.5">2. Pengingat & Bunyi</p>
-          <p>Klik tombol <b>Notif: Cek</b> di header untuk mengizinkan notifikasi browser. Saat aplikasi terbuka dan waktu pengingat tiba, bunyi yang dipilih akan berbunyi sesuai jumlah pengulangan yang diatur.</p>
+          <p class="font-bold text-sm text-choco-900 dark:text-gold-soft mb-1.5">2. Pengingat Berulang & Notifikasi Sistem</p>
+          <p>Saat waktu pengingat tiba dan web terbuka, bunyi akan terus berulang sampai kamu menekan tombol <b>Matikan Bunyi</b> pada banner pengingat. Jika izin notifikasi diaktifkan, notifikasi sistem juga akan dikirimkan ke perangkat.</p>
         </div>
         <div>
           <p class="font-bold text-sm text-choco-900 dark:text-gold-soft mb-1.5">3. Keamanan & Pemulihan Jika Ter-reset</p>
@@ -493,12 +492,12 @@
   </script>
 
   <script>
-    const STORAGE_KEY = 'syncHabitBrokenChoco_v4';
+    const STORAGE_KEY = 'syncHabitBrokenChoco_v5';
 
     const emptyState = {
       lang: 'id',
       dark: false,
-      tasks: [], // { id, title, date, time, repeatCount, intervalMin, sound, triggeredTimes: [], done }
+      tasks: [],
       finance: [],
       habits: [],
       journals: []
@@ -506,7 +505,8 @@
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(emptyState));
     let selectedYear = String(new Date().getFullYear());
-    let currentAlertSound = 'chime';
+    let alarmLoopTimer = null;
+    let activeRingingTaskId = null;
     let audioCtx = null;
 
     window.applyCloudState = function(cloudData) {
@@ -555,8 +555,7 @@
       document.getElementById('live-clock').textContent = `${datePart} • ${timePart}`;
     }
 
-    // Web Audio Sound Synthesizer
-    function playSoundPreview(soundType) {
+    function playSoundOnce(soundType) {
       if (soundType === 'silent') return;
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -564,7 +563,7 @@
         if (audioCtx.state === 'suspended') audioCtx.resume();
 
         const now = audioCtx.currentTime;
-        const tone = (freq, startOffset, duration, type = 'sine', gainVal = 0.16) => {
+        const tone = (freq, startOffset, duration, type = 'sine', gainVal = 0.18) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = type;
@@ -579,21 +578,55 @@
         };
 
         if (soundType === 'chime') {
-          tone(587.33, 0, 0.35, 'sine', 0.14);
-          tone(880, 0.16, 0.45, 'sine', 0.14);
+          tone(587.33, 0, 0.35, 'sine', 0.16);
+          tone(880, 0.16, 0.45, 'sine', 0.16);
         } else if (soundType === 'alert') {
-          tone(784, 0, 0.22, 'triangle', 0.2);
-          tone(784, 0.28, 0.22, 'triangle', 0.2);
-          tone(1046.5, 0.56, 0.35, 'triangle', 0.22);
+          tone(784, 0, 0.22, 'triangle', 0.22);
+          tone(784, 0.28, 0.22, 'triangle', 0.22);
+          tone(1046.5, 0.56, 0.35, 'triangle', 0.24);
         } else if (soundType === 'double') {
-          tone(659.25, 0, 0.2, 'sine', 0.16);
-          tone(987.77, 0.22, 0.28, 'sine', 0.16);
-          tone(659.25, 0.58, 0.2, 'sine', 0.16);
-          tone(987.77, 0.80, 0.32, 'sine', 0.16);
+          tone(659.25, 0, 0.2, 'sine', 0.18);
+          tone(987.77, 0.22, 0.28, 'sine', 0.18);
+          tone(659.25, 0.58, 0.2, 'sine', 0.18);
+          tone(987.77, 0.80, 0.32, 'sine', 0.18);
         }
       } catch (err) {
         console.warn('Audio tidak dapat diputar:', err);
       }
+    }
+
+    function startContinuousAlarm(task) {
+      activeRingingTaskId = task.id;
+      const soundType = task.sound || 'chime';
+
+      document.getElementById('reminder-banner-text').textContent =
+        `${task.title} (${task.date} ${task.time || ''})`;
+      document.getElementById('reminder-banner').classList.remove('hidden');
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('Pengingat Sync Habit', {
+            body: `${task.title} — ${task.date} ${task.time || ''}`
+          });
+        } catch (_) {}
+      }
+
+      if (alarmLoopTimer) clearInterval(alarmLoopTimer);
+      playSoundOnce(soundType);
+      if (soundType !== 'silent') {
+        alarmLoopTimer = setInterval(() => {
+          playSoundOnce(soundType);
+        }, 2500);
+      }
+    }
+
+    function stopContinuousAlarm() {
+      if (alarmLoopTimer) {
+        clearInterval(alarmLoopTimer);
+        alarmLoopTimer = null;
+      }
+      activeRingingTaskId = null;
+      document.getElementById('reminder-banner').classList.add('hidden');
     }
 
     function refreshNotifStatusLabel() {
@@ -619,34 +652,11 @@
       const perm = await Notification.requestPermission();
       refreshNotifStatusLabel();
       if (perm === 'granted') {
-        playSoundPreview('chime');
+        playSoundOnce('chime');
         new Notification('Sync Habit', { body: 'Notifikasi pengingat jadwal telah aktif.' });
       }
     }
 
-    function showReminderAlert(task) {
-      currentAlertSound = task.sound || 'chime';
-      playSoundPreview(currentAlertSound);
-
-      const banner = document.getElementById('reminder-banner');
-      const txt = document.getElementById('reminder-banner-text');
-      txt.textContent = `${task.title} (${task.date} ${task.time || ''})`;
-      banner.classList.remove('hidden');
-
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          new Notification('Pengingat Sync Habit', {
-            body: `${task.title} — ${task.date} ${task.time || ''}`
-          });
-        } catch (_) {}
-      }
-    }
-
-    function dismissReminderBanner() {
-      document.getElementById('reminder-banner').classList.add('hidden');
-    }
-
-    // Check task reminders every 15 seconds based on date, time, repeatCount, and intervalMin
     function checkReminders() {
       const now = new Date();
       const curDate = todayStr();
@@ -669,7 +679,7 @@
           if (curMinutes >= targetMin && !task.triggeredSlots.includes(slotKey)) {
             task.triggeredSlots.push(slotKey);
             changed = true;
-            showReminderAlert(task);
+            startContinuousAlarm(task);
             break;
           }
         }
@@ -801,7 +811,6 @@
       document.getElementById('stat-tasks').textContent = state.tasks.filter(t => !t.done).length;
       document.getElementById('stat-habits').textContent = state.habits.length;
 
-      // Tasks with schedule, repeat count & sound settings
       const taskEl = document.getElementById('task-list');
       taskEl.innerHTML = state.tasks.length === 0
         ? `<p class="text-xs text-choco-400 py-6 text-center">Belum ada jadwal. Tambahkan lewat tombol + atau kolom cepat di bawah.</p>`
@@ -812,18 +821,17 @@
               <div>
                 <p class="text-sm font-semibold ${t.done ? 'line-through text-choco-400' : ''}">${t.title}</p>
                 <p class="text-[11px] text-choco-500 dark:text-choco-300">
-                  ${t.date || '-'} ${t.time ? '• ' + t.time : ''} • Ingatkan ${t.repeatCount || 1}x (jeda ${t.intervalMin || 5}m) • Bunyi: ${t.sound || 'chime'}
+                  ${t.date || '-'} ${t.time ? '• ' + t.time : ''} • ${t.repeatCount || 1} sesi • Bunyi: ${t.sound || 'chime'}
                 </p>
               </div>
             </button>
             <div class="flex items-center gap-2">
-              <button onclick="playSoundPreview('${t.sound || 'chime'}')" class="text-xs font-semibold text-choco-700 dark:text-gold-soft hover:bg-choco-100 dark:hover:bg-choco-800 px-2.5 py-1 rounded-lg">Tes Bunyi</button>
+              <button onclick="playSoundOnce('${t.sound || 'chime'}')" class="text-xs font-semibold text-choco-700 dark:text-gold-soft hover:bg-choco-100 dark:hover:bg-choco-800 px-2.5 py-1 rounded-lg">Tes Bunyi</button>
               <button onclick="deleteTask(${t.id})" class="text-xs text-rose-700 dark:text-rose-400 px-2 py-1 rounded-lg">Hapus</button>
             </div>
           </div>
         `).join('');
 
-      // Finance list with Delete button
       const finEl = document.getElementById('finance-list');
       finEl.innerHTML = state.finance.length === 0
         ? `<p class="text-xs text-choco-400 py-6 text-center">Belum ada transaksi tercatat.</p>`
@@ -1025,10 +1033,16 @@
 
     function toggleTask(id) {
       const t = state.tasks.find(x => x.id === id);
-      if (t) t.done = !t.done;
+      if (t) {
+        t.done = !t.done;
+        if (t.done && activeRingingTaskId === id) {
+          stopContinuousAlarm();
+        }
+      }
       saveState();
     }
     function deleteTask(id) {
+      if (activeRingingTaskId === id) stopContinuousAlarm();
       state.tasks = state.tasks.filter(x => x.id !== id);
       saveState();
     }
@@ -1090,7 +1104,6 @@
     }
 
     function parseTimeFromText(txt) {
-      // Matches HH:MM or jam X / X sore / X pagi / X malam
       const colonMatch = txt.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
       if (colonMatch) {
         return `${String(colonMatch[1]).padStart(2, '0')}:${colonMatch[2]}`;
@@ -1204,6 +1217,7 @@
     }
     function resetAllData() {
       if (confirm('Yakin ingin mengosongkan semua data kembali ke 0? Pastikan kamu sudah ekspor backup jika perlu.')) {
+        stopContinuousAlarm();
         state = JSON.parse(JSON.stringify(emptyState));
         saveState();
         closeTutorial();
