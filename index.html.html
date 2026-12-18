@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sync Habit</title>
+  <meta name="theme-color" content="#003D79" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue: '#003D79',
+              mid: '#0056A6',
+              sky: '#0EA5E9',
+              gold: '#F5B82E',
+              goldSoft: '#FFF4D4',
+            }
+          },
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    h1, h2, h3, .font-display { font-family: 'Fredoka', sans-serif; }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .companion {
+      position: fixed;
+      z-index: 40;
+      cursor: pointer;
+      user-select: none;
+      transition: left 4.5s ease-in-out, top 4.5s ease-in-out, transform 0.2s;
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+    .companion:active { transform: scale(1.25) rotate(8deg); }
+    .bubble {
+      position: absolute;
+      bottom: 110%;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      pointer-events: none;
+      animation: fadePop 0.25s ease-out;
+    }
+    @keyframes fadePop {
+      from { opacity: 0; transform: translateX(-50%) translateY(6px) scale(0.9); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    }
+    .heat-cell {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+    }
+    .tab-fade { animation: tabIn 0.25s ease-out; }
+    @keyframes tabIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-300 pb-36">
+
+  <!-- Companion Layer -->
+  <div id="companion-layer"></div>
+
+  <!-- Header -->
+  <header class="bg-gradient-to-br from-brand-blue via-brand-mid to-sky-700 text-white rounded-b-[2rem] shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 pt-5 pb-7">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-brand-gold text-brand-blue flex items-center justify-center font-display font-bold text-2xl shadow">
+            S
+          </div>
+          <div>
+            <h1 class="font-display text-2xl font-bold tracking-wide leading-none">Sync Habit</h1>
+            <p class="text-xs text-sky-100 mt-1" id="t-subtitle">Kalender, Keuangan & Kebiasaan Harian</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="addCompanion()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold backdrop-blur transition" title="Tambah Maskot">
+            + <span id="t-add-pet">Teman</span>
+          </button>
+          <button onclick="openRecap()" class="px-3 py-1.5 rounded-full bg-brand-gold text-brand-blue hover:brightness-105 text-xs font-bold shadow transition">
+            ✨ <span id="t-recap-btn">Rekap</span>
+          </button>
+          <button onclick="toggleLang()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold transition" id="lang-btn">
+            ID
+          </button>
+          <button onclick="toggleTheme()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm transition" id="theme-btn">
+            🌙
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Cards (Mobile Banking Vibe) -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+        <div class="bg-white/12 backdrop-blur rounded-2xl p-3.5 border border-white/15">
+          <p class="text-[11px] text-sky-100 uppercase tracking-wider" id="t-card-balance">Saldo Saat Ini</p>
+          <p class="font-display text-lg md:text-xl font-bold mt-1" id="stat-balance">Rp 0</p>
+        </div>
+        <div class="bg-white/12 backdrop-blur rounded-2xl p-3.5 border border-white/15">
+          <p class="text-[11px] text-sky-100 uppercase tracking-wider" id="t-card-tasks">Jadwal Aktif</p>
+          <p class="font-display text-lg md:text-xl font-bold mt-1" id="stat-tasks">0</p>
+        </div>
+        <div class="bg-white/12 backdrop-blur rounded-2xl p-3.5 border border-white/15">
+          <p class="text-[11px] text-sky-100 uppercase tracking-wider" id="t-card-habit">Streak Habit</p>
+          <p class="font-display text-lg md:text-xl font-bold mt-1 text-brand-gold" id="stat-streak">0 hari</p>
+        </div>
+        <div class="bg-white/12 backdrop-blur rounded-2xl p-3.5 border border-white/15">
+          <p class="text-[11px] text-sky-100 uppercase tracking-wider" id="t-card-badges">Pencapaian</p>
+          <p class="font-display text-lg md:text-xl font-bold mt-1" id="stat-badges">0 / 4</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="max-w-5xl mx-auto px-4 -mt-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-md p-1.5 flex overflow-x-auto gap-1 border border-slate-100 dark:border-slate-800">
+      <button onclick="switchTab('calendar')" data-tab="calendar" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition bg-brand-blue text-white">📅 <span id="t-nav-cal">Kalender</span></button>
+      <button onclick="switchTab('finance')" data-tab="finance" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">💰 <span id="t-nav-fin">Keuangan</span></button>
+      <button onclick="switchTab('habits')" data-tab="habits" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">🔥 <span id="t-nav-hab">Habit 1 Thn</span></button>
+      <button onclick="switchTab('journal')" data-tab="journal" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">📔 <span id="t-nav-jour">Jurnal</span></button>
+      <button onclick="switchTab('badges')" data-tab="badges" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">🏆 <span id="t-nav-bad">Lencana</span></button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 mt-5">
+
+    <!-- Calendar Tab -->
+    <section id="tab-calendar" class="tab-panel tab-fade">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display text-xl font-bold text-brand-blue dark:text-sky-300" id="t-cal-title">Jadwal & Tugas</h2>
+          <button onclick="openManualModal('task')" class="px-3.5 py-2 rounded-xl bg-brand-blue text-white text-xs font-bold hover:brightness-110 transition">+ <span id="t-add-task">Tambah</span></button>
+        </div>
+        <div id="task-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Finance Tab -->
+    <section id="tab-finance" class="tab-panel tab-fade hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display text-xl font-bold text-brand-blue dark:text-sky-300" id="t-fin-title">Catatan Keuangan</h2>
+          <button onclick="openManualModal('finance')" class="px-3.5 py-2 rounded-xl bg-brand-gold text-brand-blue text-xs font-bold hover:brightness-105 transition">+ <span id="t-add-fin">Catat</span></button>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="rounded-2xl p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900">
+            <p class="text-xs text-emerald-700 dark:text-emerald-300 font-semibold" id="t-income">Pemasukan</p>
+            <p class="font-display text-lg font-bold text-emerald-700 dark:text-emerald-300 mt-1" id="fin-income">Rp 0</p>
+          </div>
+          <div class="rounded-2xl p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900">
+            <p class="text-xs text-rose-700 dark:text-rose-300 font-semibold" id="t-expense">Pengeluaran</p>
+            <p class="font-display text-lg font-bold text-rose-700 dark:text-rose-300 mt-1" id="fin-expense">Rp 0</p>
+          </div>
+        </div>
+        <div id="finance-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- 1 Year Habit Tracker Tab -->
+    <section id="tab-habits" class="tab-panel tab-fade hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-display text-xl font-bold text-brand-blue dark:text-sky-300" id="t-hab-title">Habit Tracker 1 Tahun</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400" id="t-hab-sub">Klik kotak untuk menandai konsistensi harianmu</p>
+          </div>
+          <button onclick="markTodayHabit()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:brightness-110 transition">✓ <span id="t-mark-today">Tandai Hari Ini</span></button>
+        </div>
+        <div class="overflow-x-auto pb-2">
+          <div id="heatmap" class="grid grid-flow-col grid-rows-7 gap-1 w-max"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mt-3">
+          <span id="t-hab-count">0 hari aktif</span>
+          <div class="flex items-center gap-1">
+            <span>Less</span>
+            <span class="heat-cell bg-slate-200 dark:bg-slate-800"></span>
+            <span class="heat-cell bg-emerald-200 dark:bg-emerald-900"></span>
+            <span class="heat-cell bg-emerald-400 dark:bg-emerald-700"></span>
+            <span class="heat-cell bg-emerald-600 dark:bg-emerald-500"></span>
+            <span>More</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Weekly Journal Tab -->
+    <section id="tab-journal" class="tab-panel tab-fade hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-800">
+        <h2 class="font-display text-xl font-bold text-brand-blue dark:text-sky-300 mb-1" id="t-jour-title">Jurnal Mingguan</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4" id="t-jour-sub">Isi minimal seminggu sekali untuk refleksi diri & sinkron kalender</p>
+        <textarea id="journal-input" rows="4" class="w-full rounded-2xl p-3.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-sky" placeholder="Apa hal terbaik yang terjadi minggu ini?"></textarea>
+        <div class="flex justify-end mt-2.5">
+          <button onclick="saveJournal()" class="px-4 py-2 rounded-xl bg-brand-blue text-white text-xs font-bold hover:brightness-110 transition" id="t-save-jour">Simpan Jurnal</button>
+        </div>
+        <div id="journal-list" class="space-y-2.5 mt-5"></div>
+      </div>
+    </section>
+
+    <!-- Achievements Tab -->
+    <section id="tab-badges" class="tab-panel tab-fade hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-800">
+        <h2 class="font-display text-xl font-bold text-brand-blue dark:text-sky-300 mb-4" id="t-bad-title">Pencapaian Kamu</h2>
+        <div id="badge-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Quick Input Bar (Voice / Chat / Manual) -->
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[94%] max-w-2xl z-30">
+    <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-2 flex items-center gap-2">
+      <button onclick="startVoice()" id="voice-btn" class="w-11 h-11 rounded-xl bg-brand-blue text-white flex items-center justify-center text-lg hover:brightness-110 transition shrink-0" title="Input Suara">
+        🎙️
+      </button>
+      <input id="quick-input" type="text" class="flex-1 bg-transparent text-sm px-2 focus:outline-none placeholder:text-slate-400" placeholder="Contoh: Beli kopi 25rb atau Rapat jam 3" onkeydown="if(event.key==='Enter') processQuickInput()" />
+      <button onclick="processQuickInput()" class="px-3.5 h-11 rounded-xl bg-brand-gold text-brand-blue font-bold text-xs hover:brightness-105 transition shrink-0" id="t-send">
+        Kirim
+      </button>
+    </div>
+  </div>
+
+  <!-- Manual Input Modal -->
+  <div id="manual-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 w-full max-w-sm shadow-2xl border border-slate-100 dark:border-slate-800">
+      <h3 class="font-display text-lg font-bold text-brand-blue dark:text-sky-300 mb-3" id="modal-title">Tambah Data</h3>
+      <input id="modal-text" type="text" class="w-full rounded-xl p-3 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 mb-2.5" placeholder="Judul / Deskripsi" />
+      <input id="modal-amount" type="number" class="w-full rounded-xl p-3 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 mb-2.5 hidden" placeholder="Nominal (Rp)" />
+      <select id="modal-fin-type" class="w-full rounded-xl p-3 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 mb-3 hidden">
+        <option value="expense">Pengeluaran / Expense</option>
+        <option value="income">Pemasukan / Income</option>
+      </select>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeManualModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Batal</button>
+        <button onclick="saveManualModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-blue text-white">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spotify-Style Weekly Recap Modal -->
+  <div id="recap-modal" class="fixed inset-0 bg-gradient-to-br from-brand-blue via-indigo-900 to-slate-950 z-50 hidden flex-col items-center justify-center p-6 text-white text-center">
+    <button onclick="closeRecap()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold">✕</button>
+    <p class="text-xs uppercase tracking-[0.25em] text-brand-gold font-bold mb-2">Weekly Wrapped</p>
+    <h2 class="font-display text-3xl md:text-4xl font-bold mb-6" id="recap-slide-title">Minggu Ini Kamu Keren!</h2>
+    <div id="recap-slide-body" class="bg-white/10 backdrop-blur rounded-3xl p-6 max-w-sm w-full border border-white/15 text-lg font-medium mb-6"></div>
+    <div class="flex gap-2">
+      <button onclick="nextRecapSlide()" class="px-6 py-3 rounded-full bg-brand-gold text-brand-blue font-display font-bold text-sm hover:scale-105 transition" id="recap-next-btn">Lanjut →</button>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      id: {
+        subtitle: 'Kalender, Keuangan & Kebiasaan Harian',
+        addPet: 'Teman',
+        recapBtn: 'Rekap',
+        cardBalance: 'Saldo Saat Ini',
+        cardTasks: 'Jadwal Aktif',
+        cardHabit: 'Streak Habit',
+        cardBadges: 'Pencapaian',
+        navCal: 'Kalender',
+        navFin: 'Keuangan',
+        navHab: 'Habit 1 Thn',
+        navJour: 'Jurnal',
+        navBad: 'Lencana',
+        calTitle: 'Jadwal & Tugas',
+        finTitle: 'Catatan Keuangan',
+        habTitle: 'Habit Tracker 1 Tahun',
+        habSub: 'Klik kotak untuk menandai konsistensi harianmu',
+        jourTitle: 'Jurnal Mingguan',
+        jourSub: 'Isi minimal seminggu sekali untuk refleksi diri & sinkron kalender',
+        badTitle: 'Pencapaian Kamu',
+        addTask: 'Tambah',
+        addFin: 'Catat',
+        income: 'Pemasukan',
+        expense: 'Pengeluaran',
+        markToday: 'Tandai Hari Ini',
+        saveJour: 'Simpan Jurnal',
+        send: 'Kirim',
+        quickPh: 'Contoh: Beli kopi 25rb atau Rapat jam 3'
+      },
+      en: {
+        subtitle: 'Calendar, Finance & Daily Habits',
+        addPet: 'Buddy',
+        recapBtn: 'Recap',
+        cardBalance: 'Current Balance',
+        cardTasks: 'Active Tasks',
+        cardHabit: 'Habit Streak',
+        cardBadges: 'Achievements',
+        navCal: 'Calendar',
+        navFin: 'Finance',
+        navHab: '1Y Habits',
+        navJour: 'Journal',
+        navBad: 'Badges',
+        calTitle: 'Schedule & Tasks',
+        finTitle: 'Finance Tracker',
+        habTitle: '1-Year Habit Tracker',
+        habSub: 'Click any square to mark your daily consistency',
+        jourTitle: 'Weekly Journal',
+        jourSub: 'Write at least once a week synced with your calendar',
+        badTitle: 'Your Achievements',
+        addTask: 'Add',
+        addFin: 'Log',
+        income: 'Income',
+        expense: 'Expense',
+        markToday: 'Mark Today',
+        saveJour: 'Save Journal',
+        send: 'Send',
+        quickPh: 'Ex: Bought coffee 25k or Meeting at 3pm'
+      }
+    };
+
+    const defaultState = {
+      lang: 'id',
+      dark: false,
+      tasks: [
+        { id: 1, title: 'Refleksi & Jurnal Mingguan', date: new Date().toISOString().slice(0, 10), done: false },
+        { id: 2, title: 'Review pengeluaran minggu ini', date: new Date().toISOString().slice(0, 10), done: true }
+      ],
+      finance: [
+        { id: 1, title: 'Uang saku / Gaji', amount: 1500000, type: 'income', date: new Date().toISOString().slice(0, 10) },
+        { id: 2, title: 'Kopi & Camilan', amount: 35000, type: 'expense', date: new Date().toISOString().slice(0, 10) }
+      ],
+      habitDays: { [new Date().toISOString().slice(0, 10)]: 2 },
+      journals: [
+        { id: 1, date: new Date().toISOString().slice(0, 10), text: 'Mulai membangun kebiasaan baik bareng Sync Habit!' }
+      ],
+      companions: ['🦊']
+    };
+
+    let state = JSON.parse(localStorage.getItem('syncHabitState')) || defaultState;
+    const petPool = ['🦊', '🐱', '🐼', '🐧', '🐰', '🦁', '🐸', '🤖'];
+    const petQuotes = {
+      id: ['Semangat terus!', 'Sudah minum air?', 'Yuk cek habit hari ini!', 'Kamu hebat!', 'Jangan lupa senyum ✨'],
+      en: ['Keep going!', 'Drank water yet?', 'Check your habit today!', 'You rock!', 'Keep smiling ✨']
+    };
+
+    function saveState() {
+      localStorage.setItem('syncHabitState', JSON.stringify(state));
+      renderAll();
+    }
+
+    function formatRp(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function toggleTheme() {
+      state.dark = !state.dark;
+      document.documentElement.classList.toggle('dark', state.dark);
+      document.getElementById('theme-btn').textContent = state.dark ? '☀️' : '🌙';
+      saveState();
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'id' ? 'en' : 'id';
+      document.getElementById('lang-btn').textContent = state.lang.toUpperCase();
+      applyLang();
+      saveState();
+    }
+
+    function applyLang() {
+      const t = i18n[state.lang];
+      const map = {
+        't-subtitle': t.subtitle, 't-add-pet': t.addPet, 't-recap-btn': t.recapBtn,
+        't-card-balance': t.cardBalance, 't-card-tasks': t.cardTasks,
+        't-card-habit': t.cardHabit, 't-card-badges': t.cardBadges,
+        't-nav-cal': t.navCal, 't-nav-fin': t.navFin, 't-nav-hab': t.navHab,
+        't-nav-jour': t.navJour, 't-nav-bad': t.navBad,
+        't-cal-title': t.calTitle, 't-fin-title': t.finTitle,
+        't-hab-title': t.habTitle, 't-hab-sub': t.habSub,
+        't-jour-title': t.jourTitle, 't-jour-sub': t.jourSub,
+        't-bad-title': t.badTitle, 't-add-task': t.addTask, 't-add-fin': t.addFin,
+        't-income': t.income, 't-expense': t.expense, 't-mark-today': t.markToday,
+        't-save-jour': t.saveJour, 't-send': t.send
+      };
+      Object.entries(map).forEach(([id, txt]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      });
+      document.getElementById('quick-input').placeholder = t.quickPh;
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        if (b.dataset.tab === name) {
+          b.className = 'tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition bg-brand-blue text-white';
+        } else {
+          b.className = 'tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+      });
+    }
+
+    function renderAll() {
+      const income = state.finance.filter(f => f.type === 'income').reduce((a, b) => a + Number(b.amount), 0);
+      const expense = state.finance.filter(f => f.type === 'expense').reduce((a, b) => a + Number(b.amount), 0);
+      document.getElementById('stat-balance').textContent = formatRp(income - expense);
+      document.getElementById('fin-income').textContent = formatRp(income);
+      document.getElementById('fin-expense').textContent = formatRp(expense);
+      document.getElementById('stat-tasks').textContent = state.tasks.filter(t => !t.done).length;
+      const activeDays = Object.values(state.habitDays).filter(v => v > 0).length;
+      document.getElementById('stat-streak').textContent = activeDays + (state.lang === 'id' ? ' hari' : ' days');
+
+      // Render Tasks
+      document.getElementById('task-list').innerHTML = state.tasks.map(t => `
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700">
+          <button onclick="toggleTask(${t.id})" class="flex items-center gap-3 text-left flex-1">
+            <span class="w-5 h-5 rounded-md border flex items-center justify-center text-xs ${t.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-500'}">${t.done ? '✓' : ''}</span>
+            <div>
+              <p class="text-sm font-semibold ${t.done ? 'line-through text-slate-400' : ''}">${t.title}</p>
+              <p class="text-[11px] text-slate-400">${t.date}</p>
+            </div>
+          </button>
+          <button onclick="deleteTask(${t.id})" class="text-xs text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 px-2 py-1 rounded-lg">✕</button>
+        </div>
+      `).join('');
+
+      // Render Finance
+      document.getElementById('finance-list').innerHTML = state.finance.map(f => `
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700">
+          <div>
+            <p class="text-sm font-semibold">${f.title}</p>
+            <p class="text-[11px] text-slate-400">${f.date}</p>
+          </div>
+          <span class="font-display font-bold text-sm ${f.type === 'income' ? 'text-emerald-600' : 'text-rose-500'}">
+            ${f.type === 'income' ? '+' : '-'}${formatRp(f.amount)}
+          </span>
+        </div>
+      `).join('');
+
+      // Render 1-Year Heatmap (364 days)
+      const heatEl = document.getElementById('heatmap');
+      const today = new Date();
+      let cells = '';
+      for (let i = 363; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        const lvl = state.habitDays[key] || 0;
+        const colors = ['bg-slate-200 dark:bg-slate-800', 'bg-emerald-200 dark:bg-emerald-900', 'bg-emerald-400 dark:bg-emerald-700', 'bg-emerald-600 dark:bg-emerald-500'];
+        cells += `<div onclick="toggleHabitDay('${key}')" title="${key}" class="heat-cell cursor-pointer transition hover:scale-125 ${colors[Math.min(lvl, 3)]}"></div>`;
+      }
+      heatEl.innerHTML = cells;
+      document.getElementById('t-hab-count').textContent = activeDays + (state.lang === 'id' ? ' hari aktif' : ' active days');
+
+      // Render Journals
+      document.getElementById('journal-list').innerHTML = state.journals.map(j => `
+        <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-slate-800/70 border border-amber-100 dark:border-slate-700">
+          <p class="text-[11px] font-bold text-amber-700 dark:text-brand-gold mb-1">${j.date}</p>
+          <p class="text-sm leading-relaxed">${j.text}</p>
+        </div>
+      `).join('');
+
+      // Render Badges
+      const badges = [
+        { icon: '🌱', title: state.lang === 'id' ? 'Langkah Pertama' : 'First Step', desc: state.lang === 'id' ? 'Buat minimal 1 jadwal' : 'Create at least 1 task', ok: state.tasks.length >= 1 },
+        { icon: '💸', title: state.lang === 'id' ? 'Melek Finansial' : 'Money Wise', desc: state.lang === 'id' ? 'Catat 2 transaksi' : 'Log 2 transactions', ok: state.finance.length >= 2 },
+        { icon: '🔥', title: state.lang === 'id' ? 'Konsisten!' : 'Consistent!', desc: state.lang === 'id' ? 'Aktifkan 3 hari habit' : 'Complete 3 habit days', ok: activeDays >= 3 },
+        { icon: '📔', title: state.lang === 'id' ? 'Refleksi Diri' : 'Self Reflector', desc: state.lang === 'id' ? 'Tulis 1 jurnal mingguan' : 'Write 1 weekly journal', ok: state.journals.length >= 1 }
+      ];
+      document.getElementById('stat-badges').textContent = badges.filter(b => b.ok).length + ' / ' + badges.length;
+      document.getElementById('badge-list').innerHTML = badges.map(b => `
+        <div class="p-4 rounded-2xl border flex items-center gap-3 ${b.ok ? 'bg-brand-goldSoft/60 dark:bg-amber-950/30 border-brand-gold' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 opacity-60'}">
+          <div class="text-3xl">${b.icon}</div>
+          <div>
+            <p class="font-display font-bold text-sm">${b.title}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${b.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) t.done = !t.done;
+      saveState();
+    }
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+    }
+    function toggleHabitDay(key) {
+      state.habitDays[key] = ((state.habitDays[key] || 0) + 1) % 4;
+      saveState();
+    }
+    function markTodayHabit() {
+      const key = new Date().toISOString().slice(0, 10);
+      state.habitDays[key] = 3;
+      saveState();
+    }
+    function saveJournal() {
+      const inp = document.getElementById('journal-input');
+      if (!inp.value.trim()) return;
+      state.journals.unshift({ id: Date.now(), date: new Date().toISOString().slice(0, 10), text: inp.value.trim() });
+      inp.value = '';
+      saveState();
+    }
+
+    // Manual Modal
+    let modalMode = 'task';
+    function openManualModal(mode) {
+      modalMode = mode;
+      document.getElementById('manual-modal').classList.remove('hidden');
+      document.getElementById('manual-modal').classList.add('flex');
+      document.getElementById('modal-amount').classList.toggle('hidden', mode !== 'finance');
+      document.getElementById('modal-fin-type').classList.toggle('hidden', mode !== 'finance');
+    }
+    function closeManualModal() {
+      document.getElementById('manual-modal').classList.add('hidden');
+      document.getElementById('manual-modal').classList.remove('flex');
+    }
+    function saveManualModal() {
+      const text = document.getElementById('modal-text').value.trim();
+      if (!text) return;
+      const date = new Date().toISOString().slice(0, 10);
+      if (modalMode === 'task') {
+        state.tasks.unshift({ id: Date.now(), title: text, date, done: false });
+      } else {
+        const amount = Number(document.getElementById('modal-amount').value || 0);
+        const type = document.getElementById('modal-fin-type').value;
+        state.finance.unshift({ id: Date.now(), title: text, amount, type, date });
+      }
+      document.getElementById('modal-text').value = '';
+      document.getElementById('modal-amount').value = '';
+      closeManualModal();
+      saveState();
+    }
+
+    // Quick Chat & Voice Input
+    function processQuickInput() {
+      const inp = document.getElementById('quick-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const date = new Date().toISOString().slice(0, 10);
+      const moneyMatch = txt.match(/(\d+)\s*(rb|k|ribu|jt|juta)?/i);
+      const isMoney = /beli|bayar|makan|kopi|gaji|bonus|income|spent|buy|coffee/i.test(txt) && moneyMatch;
+
+      if (isMoney) {
+        let amt = Number(moneyMatch[1]);
+        const unit = (moneyMatch[2] || '').toLowerCase();
+        if (unit === 'rb' || unit === 'k' || unit === 'ribu') amt *= 1000;
+        if (unit === 'jt' || unit === 'juta') amt *= 1000000;
+        const type = /gaji|bonus|income|terima/i.test(txt) ? 'income' : 'expense';
+        state.finance.unshift({ id: Date.now(), title: txt, amount: amt, type, date });
+        switchTab('finance');
+      } else {
+        state.tasks.unshift({ id: Date.now(), title: txt, date, done: false });
+        switchTab('calendar');
+      }
+      inp.value = '';
+      saveState();
+    }
+
+    function startVoice() {
+      const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Speech) {
+        alert(state.lang === 'id' ? 'Browser belum mendukung input suara.' : 'Voice input is not supported in this browser.');
+        return;
+      }
+      const rec = new Speech();
+      rec.lang = state.lang === 'id' ? 'id-ID' : 'en-US';
+      const btn = document.getElementById('voice-btn');
+      btn.textContent = '🔴';
+      rec.onresult = (e) => {
+        document.getElementById('quick-input').value = e.results[0][0].transcript;
+        processQuickInput();
+      };
+      rec.onend = () => { btn.textContent = '🎙️'; };
+      rec.start();
+    }
+
+    // Roaming Interactive Companions
+    function renderCompanions() {
+      const layer = document.getElementById('companion-layer');
+      layer.innerHTML = '';
+      state.companions.forEach((emoji, idx) => {
+        const el = document.createElement('div');
+        el.className = 'companion text-4xl drop-shadow-md';
+        el.style.left = (15 + idx * 14) % 85 + 'vw';
+        el.style.top = (68 + (idx % 2) * 8) + 'vh';
+        el.textContent = emoji;
+        el.onclick = () => {
+          const quotes = petQuotes[state.lang];
+          const b = document.createElement('div');
+          b.className = 'bubble bg-white dark:bg-slate-800 text-slate-800 dark:text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg border border-slate-200 dark:border-slate-700';
+          b.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+          el.appendChild(b);
+          setTimeout(() => b.remove(), 2200);
+        };
+        layer.appendChild(el);
+        setInterval(() => {
+          el.style.left = (5 + Math.random() * 85) + 'vw';
+          el.style.top = (20 + Math.random() * 62) + 'vh';
+        }, 4500 + idx * 700);
+      });
+    }
+
+    function addCompanion() {
+      if (state.companions.length >= 6) return;
+      state.companions.push(petPool[Math.floor(Math.random() * petPool.length)]);
+      saveState();
+      renderCompanions();
+    }
+
+    // Weekly Recap (Spotify Wrapped style)
+    let recapIdx = 0;
+    function getRecapSlides() {
+      const doneTasks = state.tasks.filter(t => t.done).length;
+      const activeDays = Object.values(state.habitDays).filter(v => v > 0).length;
+      const totalExp = state.finance.filter(f => f.type === 'expense').reduce((a, b) => a + Number(b.amount), 0);
+      return [
+        { title: state.lang === 'id' ? 'Produktivitas Mingguan 🚀' : 'Weekly Productivity 🚀', body: `${doneTasks} ${state.lang === 'id' ? 'tugas selesai minggu ini!' : 'tasks completed this week!'}` },
+        { title: state.lang === 'id' ? 'Konsistensi Habit 🔥' : 'Habit Consistency 🔥', body: `${activeDays} ${state.lang === 'id' ? 'hari tercatat di kalender tahunanmu.' : 'days tracked in your yearly calendar.'}` },
+        { title: state.lang === 'id' ? 'Ringkasan Keuangan 💰' : 'Finance Snapshot 💰', body: `${state.lang === 'id' ? 'Total pengeluaran tercatat:' : 'Total expenses logged:'} ${formatRp(totalExp)}` }
+      ];
+    }
+    function openRecap() {
+      recapIdx = 0;
+      document.getElementById('recap-modal').classList.remove('hidden');
+      document.getElementById('recap-modal').classList.add('flex');
+      showRecapSlide();
+    }
+    function closeRecap() {
+      document.getElementById('recap-modal').classList.add('hidden');
+      document.getElementById('recap-modal').classList.remove('flex');
+    }
+    function showRecapSlide() {
+      const slides = getRecapSlides();
+      document.getElementById('recap-slide-title').textContent = slides[recapIdx].title;
+      document.getElementById('recap-slide-body').textContent = slides[recapIdx].body;
+      document.getElementById('recap-next-btn').textContent = recapIdx === slides.length - 1 ? (state.lang === 'id' ? 'Selesai ✨' : 'Done ✨') : (state.lang === 'id' ? 'Lanjut →' : 'Next →');
+    }
+    function nextRecapSlide() {
+      const slides = getRecapSlides();
+      if (recapIdx < slides.length - 1) {
+        recapIdx++;
+        showRecapSlide();
+      } else {
+        closeRecap();
+      }
+    }
+
+    // Init
+    document.documentElement.classList.toggle('dark', state.dark);
+    document.getElementById('theme-btn').textContent = state.dark ? '☀️' : '🌙';
+    document.getElementById('lang-btn').textContent = state.lang.toUpperCase();
+    applyLang();
+    renderAll();
+    renderCompanions();
+
+    // Auto-open Weekly Recap on Fridays once per day
+    if (new Date().getDay() === 5) {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem('recapShownDate') !== todayKey) {
+        localStorage.setItem('recapShownDate', todayKey);
+        setTimeout(openRecap, 800);
+      }
+    }
+  </script>
+</body>
+</html>
