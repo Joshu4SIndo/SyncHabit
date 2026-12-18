@@ -80,6 +80,7 @@
           <div>
             <h1 class="font-display text-3xl font-bold tracking-wide leading-none">Sync Habit</h1>
             <p class="text-[11px] text-choco-200 mt-1 tracking-wide" id="t-subtitle">Kalender, Keuangan & Kebiasaan Harian</p>
+            <p class="text-[11px] text-gold-soft font-semibold mt-0.5 tracking-wide" id="live-clock">Memuat waktu...</p>
           </div>
         </div>
 
@@ -127,11 +128,12 @@
   <!-- Navigation Tabs -->
   <nav class="max-w-5xl mx-auto px-4 -mt-4">
     <div class="bg-white/95 dark:bg-choco-900/95 backdrop-blur rounded-2xl shadow-md p-1.5 flex overflow-x-auto gap-1 border border-choco-200/70 dark:border-choco-700/70">
-      <button onclick="switchTab('calendar')" data-tab="calendar" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition bg-choco-800 text-choco-50">Kalender</button>
-      <button onclick="switchTab('finance')" data-tab="finance" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-choco-700 dark:text-choco-200 hover:bg-choco-100 dark:hover:bg-choco-800">Keuangan</button>
+      <button onclick="switchTab('calendar')" data-tab="calendar" class="tab-btn flex-1 min-w-[85px] py-2.5 px-3 rounded-xl text-xs font-bold transition bg-choco-800 text-choco-50">Kalender</button>
+      <button onclick="switchTab('finance')" data-tab="finance" class="tab-btn flex-1 min-w-[85px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-choco-700 dark:text-choco-200 hover:bg-choco-100 dark:hover:bg-choco-800">Keuangan</button>
       <button onclick="switchTab('habits')" data-tab="habits" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-choco-700 dark:text-choco-200 hover:bg-choco-100 dark:hover:bg-choco-800">Habit & Grafik</button>
-      <button onclick="switchTab('journal')" data-tab="journal" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-choco-700 dark:text-choco-200 hover:bg-choco-100 dark:hover:bg-choco-800">Jurnal</button>
-      <button onclick="switchTab('badges')" data-tab="badges" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-choco-700 dark:text-choco-200 hover:bg-choco-100 dark:hover:bg-choco-800">Lencana</button>
+      <button onclick="switchTab('journal')" data-tab="journal" class="tab-btn flex-1 min-w-[80px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-choco-700 dark:text-choco-200 hover:bg-choco-100 dark:hover:bg-choco-800">Jurnal</button>
+      <button onclick="switchTab('summary')" data-tab="summary" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-choco-700 dark:text-choco-200 hover:bg-choco-100 dark:hover:bg-choco-800">Ringkasan</button>
+      <button onclick="switchTab('badges')" data-tab="badges" class="tab-btn flex-1 min-w-[80px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-choco-700 dark:text-choco-200 hover:bg-choco-100 dark:hover:bg-choco-800">Lencana</button>
     </div>
   </nav>
 
@@ -149,7 +151,7 @@
       </div>
     </section>
 
-    <!-- Finance Tab + Annual Data & Excel Export -->
+    <!-- Finance Tab (Finance-Only Annual Table) -->
     <section id="tab-finance" class="tab-panel tab-fade hidden space-y-5">
       <div class="bg-white/95 dark:bg-choco-900/90 rounded-3xl p-5 shadow-sm border border-choco-200/70 dark:border-choco-700/70">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -169,20 +171,16 @@
         <div id="finance-list" class="space-y-2.5"></div>
       </div>
 
-      <!-- Annual Data Table & Excel Export in the Same Menu -->
+      <!-- Finance-Only Annual Table -->
       <div class="bg-white/95 dark:bg-choco-900/90 rounded-3xl p-5 shadow-sm border border-choco-200/70 dark:border-choco-700/70">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h3 class="font-display text-2xl font-bold text-choco-900 dark:text-gold-soft">Data Tahunan (Annual Data)</h3>
-            <p class="text-xs text-choco-500 dark:text-choco-300">Rekap bulanan sepanjang tahun dan ekspor langsung ke format Excel (.xlsx)</p>
+            <h3 class="font-display text-2xl font-bold text-choco-900 dark:text-gold-soft">Rekap Keuangan Tahunan</h3>
+            <p class="text-xs text-choco-500 dark:text-choco-300" id="fin-year-note">Menampilkan khusus pemasukan & pengeluaran. Tahun otomatis diperbarui.</p>
           </div>
           <div class="flex items-center gap-2">
-            <select id="annual-year-select" onchange="renderAll()" class="rounded-xl px-3 py-2 text-xs font-bold bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700">
-              <option value="2026" selected>2026</option>
-              <option value="2025">2025</option>
-              <option value="2027">2027</option>
-            </select>
-            <button onclick="exportAnnualExcel()" class="px-3.5 py-2 rounded-xl bg-choco-800 text-choco-50 text-xs font-bold hover:brightness-110 transition">
+            <select id="fin-year-select" onchange="syncYearSelection(this.value)" class="rounded-xl px-3 py-2 text-xs font-bold bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700"></select>
+            <button onclick="exportFinanceExcel()" class="px-3.5 py-2 rounded-xl bg-choco-800 text-choco-50 text-xs font-bold hover:brightness-110 transition">
               Ekspor Excel (.xlsx)
             </button>
           </div>
@@ -195,13 +193,10 @@
                 <th class="py-2.5 px-3 font-bold">Bulan</th>
                 <th class="py-2.5 px-3 font-bold">Pemasukan</th>
                 <th class="py-2.5 px-3 font-bold">Pengeluaran</th>
-                <th class="py-2.5 px-3 font-bold">Selisih</th>
-                <th class="py-2.5 px-3 font-bold">Tugas Selesai</th>
-                <th class="py-2.5 px-3 font-bold">Habit Aktif</th>
-                <th class="py-2.5 px-3 font-bold">Jurnal</th>
+                <th class="py-2.5 px-3 font-bold">Selisih Bersih</th>
               </tr>
             </thead>
-            <tbody id="annual-table-body" class="divide-y divide-choco-100 dark:divide-choco-800"></tbody>
+            <tbody id="finance-annual-body" class="divide-y divide-choco-100 dark:divide-choco-800"></tbody>
           </table>
         </div>
       </div>
@@ -252,6 +247,41 @@
           <button onclick="saveJournal()" class="px-4 py-2 rounded-xl bg-choco-800 text-choco-50 text-xs font-bold hover:brightness-110 transition" id="t-save-jour">Simpan Jurnal</button>
         </div>
         <div id="journal-list" class="space-y-2.5 mt-5"></div>
+      </div>
+    </section>
+
+    <!-- Overall Summary Tab (All Combined) -->
+    <section id="tab-summary" class="tab-panel tab-fade hidden">
+      <div class="bg-white/95 dark:bg-choco-900/90 rounded-3xl p-5 shadow-sm border border-choco-200/70 dark:border-choco-700/70">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-display text-2xl font-bold text-choco-900 dark:text-gold-soft">Ringkasan Keseluruhan Tahunan</h2>
+            <p class="text-xs text-choco-500 dark:text-choco-300" id="sum-year-note">Gabungan keuangan, tugas selesai, habit aktif, dan jurnal.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="sum-year-select" onchange="syncYearSelection(this.value)" class="rounded-xl px-3 py-2 text-xs font-bold bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700"></select>
+            <button onclick="exportAllSummaryExcel()" class="px-3.5 py-2 rounded-xl bg-choco-800 text-choco-50 text-xs font-bold hover:brightness-110 transition">
+              Ekspor Excel (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-choco-200 dark:border-choco-700 text-choco-600 dark:text-choco-300">
+                <th class="py-2.5 px-3 font-bold">Bulan</th>
+                <th class="py-2.5 px-3 font-bold">Pemasukan</th>
+                <th class="py-2.5 px-3 font-bold">Pengeluaran</th>
+                <th class="py-2.5 px-3 font-bold">Selisih</th>
+                <th class="py-2.5 px-3 font-bold">Tugas Selesai</th>
+                <th class="py-2.5 px-3 font-bold">Habit Aktif</th>
+                <th class="py-2.5 px-3 font-bold">Jurnal</th>
+              </tr>
+            </thead>
+            <tbody id="summary-annual-body" class="divide-y divide-choco-100 dark:divide-choco-800"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -315,29 +345,24 @@
         <div>
           <p class="font-bold text-sm text-choco-900 dark:text-gold-soft mb-1.5">1. Kata Kunci Input Cepat (Chat & Suara)</p>
           <ul class="list-disc pl-5 space-y-1.5">
-            <li><b>Pemasukan:</b> sertakan angka nominal + kata kunci seperti <i>gaji, bonus, income, terima, masuk, dapat, pemasukan</i>. Contoh: <code>Gaji masuk 500rb</code> atau <code>Terima bonus 100k</code>.</li>
-            <li><b>Pengeluaran:</b> sertakan angka nominal + kata kunci seperti <i>beli, bayar, makan, kopi, keluar, jajan, ongkos, spent, buy, coffee</i>. Contoh: <code>Beli kopi 25rb</code> atau <code>Bayar makan 40 ribu</code>.</li>
-            <li><b>Tugas / Jadwal / Pengingat:</b> kalimat tanpa nominal uang atau berisi kata seperti <i>rapat, jadwal, tugas, reminder, ingatkan, besok, jam</i>. Contoh: <code>Rapat kelompok jam 2 siang</code> atau <code>Kerjakan tugas matematika</code>.</li>
+            <li><b>Pemasukan:</b> angka nominal + kata kunci <i>gaji, bonus, income, terima, masuk, dapat, pemasukan</i>. Contoh: <code>Gaji masuk 500rb</code>.</li>
+            <li><b>Pengeluaran:</b> angka nominal + kata kunci <i>beli, bayar, makan, kopi, keluar, jajan, ongkos, spent, buy, coffee</i>. Contoh: <code>Beli kopi 25rb</code>.</li>
+            <li><b>Tugas / Jadwal / Pengingat:</b> kalimat tanpa nominal uang. Contoh: <code>Rapat kelompok jam 2 siang</code>.</li>
             <li><b>Satuan Nominal:</b> gunakan <code>rb</code> / <code>k</code> / <code>ribu</code> untuk ribuan, dan <code>jt</code> / <code>juta</code> untuk jutaan.</li>
           </ul>
         </div>
-
         <div>
-          <p class="font-bold text-sm text-choco-900 dark:text-gold-soft mb-1.5">2. Hapus Riwayat Keuangan & Data Tahunan Excel</p>
+          <p class="font-bold text-sm text-choco-900 dark:text-gold-soft mb-1.5">2. Dua Jenis Tabel Tahunan & Ekspor Excel</p>
           <ul class="list-disc pl-5 space-y-1.5">
-            <li><b>Salah Tulis Keuangan:</b> di tab <b>Keuangan</b>, tekan tombol <b>Hapus</b> di samping transaksi yang salah catat agar saldo dan rekap otomatis menyesuaikan.</li>
-            <li><b>Data Tahunan & Excel:</b> masih di tab <b>Keuangan</b>, gulir ke bagian <b>Data Tahunan (Annual Data)</b> untuk melihat rekap per bulan dan klik <b>Ekspor Excel (.xlsx)</b> untuk mengunduh file Excel.</li>
+            <li><b>Tab Keuangan:</b> tabel tahunan khusus berisi <i>Pemasukan, Pengeluaran, dan Selisih Bersih</i> saja.</li>
+            <li><b>Tab Ringkasan:</b> tabel tahunan gabungan mulai dari <i>Keuangan, Tugas Selesai, Habit Aktif, hingga Jurnal</i>.</li>
+            <li><b>Tahun Otomatis:</b> pilihan tahun selalu mencakup tahun pencatatan awalmu hingga 1 tahun ke depan dari tahun saat ini.</li>
           </ul>
         </div>
-
         <div>
           <p class="font-bold text-sm text-choco-900 dark:text-gold-soft mb-1.5">3. Keamanan & Pemulihan Jika Ter-reset</p>
-          <ul class="list-disc pl-5 space-y-1.5">
-            <li><b>Sinkronisasi Cloud (Firebase):</b> data otomatis tersimpan ke database online proyek <code>synchabitt</code> saat terhubung internet.</li>
-            <li><b>Backup Manual (.json):</b> klik <b>Ekspor Backup</b> secara berkala. Jika data lokal terhapus, klik <b>Impor Backup</b> untuk mengembalikannya.</li>
-          </ul>
+          <p>Data tersinkronisasi otomatis ke cloud Firebase proyek <code>synchabitt</code> saat online. Kamu juga bisa mengekspor cadangan <code>.json</code> secara berkala di bawah ini.</p>
         </div>
-
         <div class="flex flex-wrap gap-2 pt-3 border-t border-choco-200 dark:border-choco-700">
           <button onclick="exportBackup()" class="px-3.5 py-2 rounded-xl bg-choco-800 text-choco-50 font-bold hover:brightness-110">Ekspor Backup (.json)</button>
           <label class="px-3.5 py-2 rounded-xl bg-gold-soft text-choco-950 font-bold hover:brightness-105 cursor-pointer">
@@ -400,7 +425,7 @@
   </script>
 
   <script>
-    const STORAGE_KEY = 'syncHabitBrokenChoco_v2';
+    const STORAGE_KEY = 'syncHabitBrokenChoco_v3';
 
     const emptyState = {
       lang: 'id',
@@ -412,6 +437,7 @@
     };
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(emptyState));
+    let selectedYear = String(new Date().getFullYear());
 
     window.applyCloudState = function(cloudData) {
       if (!cloudData) return;
@@ -434,6 +460,65 @@
       return new Date().toISOString().slice(0, 10);
     }
 
+    // Live Clock (Hari, Tanggal, Jam:Menit AM/PM)
+    function updateLiveClock() {
+      const now = new Date();
+      const datePart = now.toLocaleDateString(state.lang === 'id' ? 'id-ID' : 'en-US', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      const timePart = now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+      document.getElementById('live-clock').textContent = `${datePart} • ${timePart}`;
+    }
+
+    // Dynamic Year Options: from earliest recorded year up to current year + 1
+    function getAvailableYears() {
+      const currentYear = new Date().getFullYear();
+      let minYear = currentYear;
+      const checkDate = (dStr) => {
+        if (!dStr) return;
+        const y = parseInt(String(dStr).slice(0, 4), 10);
+        if (!isNaN(y) && y < minYear) minYear = y;
+      };
+      state.finance.forEach(f => checkDate(f.date));
+      state.tasks.forEach(t => checkDate(t.date));
+      state.journals.forEach(j => checkDate(j.date));
+      state.habits.forEach(h => {
+        if (h.logs) Object.keys(h.logs).forEach(checkDate);
+      });
+
+      const years = [];
+      for (let y = minYear; y <= currentYear + 1; y++) {
+        years.push(String(y));
+      }
+      return { years, minYear, maxYear: currentYear + 1 };
+    }
+
+    function populateYearSelects() {
+      const { years, minYear, maxYear } = getAvailableYears();
+      if (!years.includes(selectedYear)) {
+        selectedYear = String(new Date().getFullYear());
+      }
+      const optionsHtml = years.map(y => `<option value="${y}" ${y === selectedYear ? 'selected' : ''}>${y}</option>`).join('');
+      document.getElementById('fin-year-select').innerHTML = optionsHtml;
+      document.getElementById('sum-year-select').innerHTML = optionsHtml;
+
+      const noteText = `Tersedia otomatis dari tahun awal pencatatan (${minYear}) hingga ${maxYear} (1 tahun ke depan).`;
+      document.getElementById('fin-year-note').textContent = `Khusus pemasukan & pengeluaran. ${noteText}`;
+      document.getElementById('sum-year-note').textContent = `Gabungan keuangan, tugas, habit & jurnal. ${noteText}`;
+    }
+
+    function syncYearSelection(year) {
+      selectedYear = String(year);
+      renderAll();
+    }
+
     function toggleTheme() {
       state.dark = !state.dark;
       document.documentElement.classList.toggle('dark', state.dark);
@@ -449,6 +534,7 @@
         : 'Calendar, Finance & Daily Habits';
       document.getElementById('t-guide-btn').textContent = state.lang === 'id' ? 'Panduan' : 'Guide';
       document.getElementById('t-recap-btn').textContent = state.lang === 'id' ? 'Rekap' : 'Recap';
+      updateLiveClock();
       saveState();
     }
 
@@ -457,9 +543,9 @@
       document.getElementById('tab-' + name).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(b => {
         if (b.dataset.tab === name) {
-          b.className = 'tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition bg-choco-800 text-choco-50';
+          b.className = 'tab-btn flex-1 min-w-[85px] py-2.5 px-3 rounded-xl text-xs font-bold transition bg-choco-800 text-choco-50';
         } else {
-          b.className = 'tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-choco-700 dark:text-choco-200 hover:bg-choco-100 dark:hover:bg-choco-800';
+          b.className = 'tab-btn flex-1 min-w-[85px] py-2.5 px-3 rounded-xl text-xs font-bold transition text-choco-700 dark:text-choco-200 hover:bg-choco-100 dark:hover:bg-choco-800';
         }
       });
     }
@@ -503,6 +589,7 @@
     }
 
     function renderAll() {
+      populateYearSelects();
       const income = state.finance.filter(f => f.type === 'income').reduce((a, b) => a + Number(b.amount), 0);
       const expense = state.finance.filter(f => f.type === 'expense').reduce((a, b) => a + Number(b.amount), 0);
       document.getElementById('stat-balance').textContent = formatRp(income - expense);
@@ -528,7 +615,7 @@
           </div>
         `).join('');
 
-      // Finance with Delete History button
+      // Finance list with Delete button
       const finEl = document.getElementById('finance-list');
       finEl.innerHTML = state.finance.length === 0
         ? `<p class="text-xs text-choco-400 py-6 text-center">Belum ada transaksi tercatat.</p>`
@@ -549,10 +636,20 @@
           </div>
         `).join('');
 
-      // Annual Data Table
-      const selYear = document.getElementById('annual-year-select').value;
-      const annualRows = buildAnnualRows(selYear);
-      document.getElementById('annual-table-body').innerHTML = annualRows.map(r => `
+      const annualRows = buildAnnualRows(selectedYear);
+
+      // Finance-Only Annual Table
+      document.getElementById('finance-annual-body').innerHTML = annualRows.map(r => `
+        <tr class="hover:bg-choco-50/70 dark:hover:bg-choco-950/40">
+          <td class="py-2.5 px-3 font-semibold">${r.month}</td>
+          <td class="py-2.5 px-3 text-emerald-800 dark:text-emerald-400 font-semibold">${formatRp(r.income)}</td>
+          <td class="py-2.5 px-3 text-rose-800 dark:text-rose-400 font-semibold">${formatRp(r.expense)}</td>
+          <td class="py-2.5 px-3 font-bold">${formatRp(r.net)}</td>
+        </tr>
+      `).join('');
+
+      // Overall Combined Summary Annual Table
+      document.getElementById('summary-annual-body').innerHTML = annualRows.map(r => `
         <tr class="hover:bg-choco-50/70 dark:hover:bg-choco-950/40">
           <td class="py-2.5 px-3 font-semibold">${r.month}</td>
           <td class="py-2.5 px-3 text-emerald-800 dark:text-emerald-400 font-semibold">${formatRp(r.income)}</td>
@@ -664,24 +761,40 @@
       saveState();
     }
 
-    function exportAnnualExcel() {
-      const year = document.getElementById('annual-year-select').value;
-      const rows = buildAnnualRows(year).map(r => ({
-        Tahun: year,
+    function exportFinanceExcel() {
+      const rows = buildAnnualRows(selectedYear).map(r => ({
+        Tahun: selectedYear,
         Bulan: r.month,
         Pemasukan: r.income,
         Pengeluaran: r.expense,
-        Selisih: r.net,
+        Selisih_Bersih: r.net
+      }));
+      if (typeof XLSX !== 'undefined') {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, `Keuangan_${selectedYear}`);
+        XLSX.writeFile(wb, `SyncHabit_Keuangan_${selectedYear}.xlsx`);
+      } else {
+        alert('Pustaka Excel sedang dimuat, coba lagi beberapa detik.');
+      }
+    }
+
+    function exportAllSummaryExcel() {
+      const rows = buildAnnualRows(selectedYear).map(r => ({
+        Tahun: selectedYear,
+        Bulan: r.month,
+        Pemasukan: r.income,
+        Pengeluaran: r.expense,
+        Selisih_Bersih: r.net,
         Tugas_Selesai: r.doneTasks,
         Habit_Aktif: r.habitActive,
         Jurnal: r.journalCount
       }));
-
       if (typeof XLSX !== 'undefined') {
         const ws = XLSX.utils.json_to_sheet(rows);
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, `Data_${year}`);
-        XLSX.writeFile(wb, `SyncHabit_Annual_${year}.xlsx`);
+        XLSX.utils.book_append_sheet(wb, ws, `Ringkasan_${selectedYear}`);
+        XLSX.writeFile(wb, `SyncHabit_Ringkasan_Lengkap_${selectedYear}.xlsx`);
       } else {
         alert('Pustaka Excel sedang dimuat, coba lagi beberapa detik.');
       }
@@ -872,6 +985,8 @@
 
     document.documentElement.classList.toggle('dark', state.dark);
     document.getElementById('theme-btn').textContent = state.dark ? '☀' : '☾';
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
     renderAll();
 
     if (new Date().getDay() === 5) {
