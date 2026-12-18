@@ -84,7 +84,10 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="requestNotifPermission()" id="notif-perm-btn" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-white/20 border border-white/15 text-choco-100 transition">
+            Notif: Cek
+          </button>
           <span id="cloud-status" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 border border-white/15 text-choco-100">
             ● Lokal
           </span>
@@ -140,18 +143,33 @@
   <!-- Main Content -->
   <main class="max-w-5xl mx-auto px-4 mt-5 space-y-5">
 
+    <!-- Active Reminder Alert Banner -->
+    <div id="reminder-banner" class="hidden bg-choco-900 text-choco-50 border border-gold-soft rounded-2xl p-4 shadow-lg flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-[10px] uppercase tracking-widest text-gold-soft font-bold">Pengingat Jadwal</p>
+        <p id="reminder-banner-text" class="text-sm font-semibold mt-0.5"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="playSoundPreview(currentAlertSound)" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">Bunyikan Lagi</button>
+        <button onclick="dismissReminderBanner()" class="px-3 py-1.5 rounded-xl bg-gold-soft text-choco-950 text-xs font-bold">Tutup</button>
+      </div>
+    </div>
+
     <!-- Calendar Tab -->
     <section id="tab-calendar" class="tab-panel tab-fade">
       <div class="bg-white/95 dark:bg-choco-900/90 rounded-3xl p-5 shadow-sm border border-choco-200/70 dark:border-choco-700/70">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="font-display text-2xl font-bold text-choco-900 dark:text-gold-soft" id="t-cal-title">Jadwal & Tugas</h2>
+          <div>
+            <h2 class="font-display text-2xl font-bold text-choco-900 dark:text-gold-soft" id="t-cal-title">Jadwal & Tugas</h2>
+            <p class="text-xs text-choco-500 dark:text-choco-300">Atur tanggal, jam, jumlah pengingat, dan suara pengingat untuk setiap jadwal.</p>
+          </div>
           <button onclick="openManualModal('task')" class="px-3.5 py-2 rounded-xl bg-choco-800 text-choco-50 text-xs font-bold hover:brightness-110 transition">+ <span id="t-add-task">Tambah</span></button>
         </div>
         <div id="task-list" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- Finance Tab (Finance-Only Annual Table) -->
+    <!-- Finance Tab -->
     <section id="tab-finance" class="tab-panel tab-fade hidden space-y-5">
       <div class="bg-white/95 dark:bg-choco-900/90 rounded-3xl p-5 shadow-sm border border-choco-200/70 dark:border-choco-700/70">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -250,7 +268,7 @@
       </div>
     </section>
 
-    <!-- Overall Summary Tab (All Combined) -->
+    <!-- Overall Summary Tab -->
     <section id="tab-summary" class="tab-panel tab-fade hidden">
       <div class="bg-white/95 dark:bg-choco-900/90 rounded-3xl p-5 shadow-sm border border-choco-200/70 dark:border-choco-700/70">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -301,24 +319,79 @@
       <button onclick="startVoice()" id="voice-btn" class="w-11 h-11 rounded-xl bg-choco-800 text-choco-50 flex items-center justify-center text-sm font-bold hover:brightness-110 transition shrink-0" title="Input Suara">
         MIC
       </button>
-      <input id="quick-input" type="text" class="flex-1 bg-transparent text-sm px-2 focus:outline-none placeholder:text-choco-400" placeholder="Contoh: Gaji 500rb, Beli kopi 25rb, atau Rapat jam 3" onkeydown="if(event.key==='Enter') processQuickInput()" />
+      <input id="quick-input" type="text" class="flex-1 bg-transparent text-sm px-2 focus:outline-none placeholder:text-choco-400" placeholder="Contoh: Rapat jam 16:30, Gaji 500rb, atau Beli kopi 25rb" onkeydown="if(event.key==='Enter') processQuickInput()" />
       <button onclick="processQuickInput()" class="px-4 h-11 rounded-xl bg-gold-soft text-choco-950 font-bold text-xs hover:brightness-105 transition shrink-0" id="t-send">
         Kirim
       </button>
     </div>
   </div>
 
-  <!-- Manual Input Modal -->
+  <!-- Manual Input Modal (With Date, Time, Repeat Count, Interval & Sound for Tasks) -->
   <div id="manual-modal" class="fixed inset-0 bg-choco-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white dark:bg-choco-900 rounded-3xl p-5 w-full max-w-sm shadow-2xl border border-choco-200 dark:border-choco-700">
-      <h3 class="font-display text-xl font-bold text-choco-900 dark:text-gold-soft mb-3">Tambah Data</h3>
-      <input id="modal-text" type="text" class="w-full rounded-xl p-3 text-sm bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700 mb-2.5" placeholder="Judul / Deskripsi" />
-      <input id="modal-amount" type="number" class="w-full rounded-xl p-3 text-sm bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700 mb-2.5 hidden" placeholder="Nominal (Rp)" />
-      <select id="modal-fin-type" class="w-full rounded-xl p-3 text-sm bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700 mb-3 hidden">
-        <option value="expense">Pengeluaran / Expense</option>
-        <option value="income">Pemasukan / Income</option>
-      </select>
-      <div class="flex gap-2 justify-end">
+    <div class="bg-white dark:bg-choco-900 rounded-3xl p-5 w-full max-w-md shadow-2xl border border-choco-200 dark:border-choco-700 max-h-[90vh] overflow-y-auto">
+      <h3 class="font-display text-2xl font-bold text-choco-900 dark:text-gold-soft mb-3" id="manual-modal-title">Tambah Data</h3>
+
+      <label class="block text-[11px] font-bold text-choco-600 dark:text-choco-300 mb-1">Judul / Deskripsi</label>
+      <input id="modal-text" type="text" class="w-full rounded-xl p-3 text-sm bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700 mb-3" placeholder="Contoh: Rapat evaluasi proyek" />
+
+      <!-- Task Scheduling & Reminder Controls -->
+      <div id="modal-task-fields" class="space-y-3 mb-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-choco-600 dark:text-choco-300 mb-1">Tanggal</label>
+            <input id="modal-task-date" type="date" class="w-full rounded-xl p-2.5 text-xs bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-choco-600 dark:text-choco-300 mb-1">Jam Pengingat</label>
+            <input id="modal-task-time" type="time" class="w-full rounded-xl p-2.5 text-xs bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-choco-600 dark:text-choco-300 mb-1">Berapa Kali Bunyi</label>
+            <select id="modal-task-repeat" class="w-full rounded-xl p-2.5 text-xs bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700">
+              <option value="1">1 kali</option>
+              <option value="2">2 kali</option>
+              <option value="3">3 kali</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-choco-600 dark:text-choco-300 mb-1">Jeda Pengulangan</label>
+            <select id="modal-task-interval" class="w-full rounded-xl p-2.5 text-xs bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700">
+              <option value="1">Tiap 1 menit</option>
+              <option value="5" selected>Tiap 5 menit</option>
+              <option value="10">Tiap 10 menit</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-choco-600 dark:text-choco-300 mb-1">Setelan Bunyi</label>
+          <div class="flex gap-2">
+            <select id="modal-task-sound" class="flex-1 rounded-xl p-2.5 text-xs bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700">
+              <option value="chime">Nada Lembut (Chime)</option>
+              <option value="alert">Pengingat Jelas (Alert)</option>
+              <option value="double">Nada Ganda (Double Tone)</option>
+              <option value="silent">Tanpa Suara (Silent)</option>
+            </select>
+            <button type="button" onclick="playSoundPreview(document.getElementById('modal-task-sound').value)" class="px-3 rounded-xl bg-choco-100 dark:bg-choco-800 text-xs font-bold border border-choco-200 dark:border-choco-700">
+              Tes Bunyi
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Finance Controls -->
+      <div id="modal-fin-fields" class="space-y-2.5 mb-3 hidden">
+        <input id="modal-amount" type="number" class="w-full rounded-xl p-3 text-sm bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700" placeholder="Nominal (Rp)" />
+        <select id="modal-fin-type" class="w-full rounded-xl p-3 text-sm bg-choco-50 dark:bg-choco-950/70 border border-choco-200 dark:border-choco-700">
+          <option value="expense">Pengeluaran / Expense</option>
+          <option value="income">Pemasukan / Income</option>
+        </select>
+      </div>
+
+      <div class="flex gap-2 justify-end pt-2">
         <button onclick="closeManualModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-choco-500 hover:bg-choco-100 dark:hover:bg-choco-800">Batal</button>
         <button onclick="saveManualModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-choco-800 text-choco-50">Simpan</button>
       </div>
@@ -347,21 +420,16 @@
           <ul class="list-disc pl-5 space-y-1.5">
             <li><b>Pemasukan:</b> angka nominal + kata kunci <i>gaji, bonus, income, terima, masuk, dapat, pemasukan</i>. Contoh: <code>Gaji masuk 500rb</code>.</li>
             <li><b>Pengeluaran:</b> angka nominal + kata kunci <i>beli, bayar, makan, kopi, keluar, jajan, ongkos, spent, buy, coffee</i>. Contoh: <code>Beli kopi 25rb</code>.</li>
-            <li><b>Tugas / Jadwal / Pengingat:</b> kalimat tanpa nominal uang. Contoh: <code>Rapat kelompok jam 2 siang</code>.</li>
-            <li><b>Satuan Nominal:</b> gunakan <code>rb</code> / <code>k</code> / <code>ribu</code> untuk ribuan, dan <code>jt</code> / <code>juta</code> untuk jutaan.</li>
+            <li><b>Tugas / Jadwal & Jam:</b> tulis kegiatan dan jamnya (misalnya <code>Rapat jam 16:30</code> atau <code>Besok jam 09:00 setor laporan</code>), lalu kamu bisa mengubah jumlah bunyi & jenis suaranya di jadwal tersebut.</li>
           </ul>
         </div>
         <div>
-          <p class="font-bold text-sm text-choco-900 dark:text-gold-soft mb-1.5">2. Dua Jenis Tabel Tahunan & Ekspor Excel</p>
-          <ul class="list-disc pl-5 space-y-1.5">
-            <li><b>Tab Keuangan:</b> tabel tahunan khusus berisi <i>Pemasukan, Pengeluaran, dan Selisih Bersih</i> saja.</li>
-            <li><b>Tab Ringkasan:</b> tabel tahunan gabungan mulai dari <i>Keuangan, Tugas Selesai, Habit Aktif, hingga Jurnal</i>.</li>
-            <li><b>Tahun Otomatis:</b> pilihan tahun selalu mencakup tahun pencatatan awalmu hingga 1 tahun ke depan dari tahun saat ini.</li>
-          </ul>
+          <p class="font-bold text-sm text-choco-900 dark:text-gold-soft mb-1.5">2. Pengingat & Bunyi</p>
+          <p>Klik tombol <b>Notif: Cek</b> di header untuk mengizinkan notifikasi browser. Saat aplikasi terbuka dan waktu pengingat tiba, bunyi yang dipilih akan berbunyi sesuai jumlah pengulangan yang diatur.</p>
         </div>
         <div>
           <p class="font-bold text-sm text-choco-900 dark:text-gold-soft mb-1.5">3. Keamanan & Pemulihan Jika Ter-reset</p>
-          <p>Data tersinkronisasi otomatis ke cloud Firebase proyek <code>synchabitt</code> saat online. Kamu juga bisa mengekspor cadangan <code>.json</code> secara berkala di bawah ini.</p>
+          <p>Data tersinkronisasi ke cloud Firebase proyek <code>synchabitt</code> saat online. Kamu juga bisa mengekspor cadangan <code>.json</code> di bawah ini.</p>
         </div>
         <div class="flex flex-wrap gap-2 pt-3 border-t border-choco-200 dark:border-choco-700">
           <button onclick="exportBackup()" class="px-3.5 py-2 rounded-xl bg-choco-800 text-choco-50 font-bold hover:brightness-110">Ekspor Backup (.json)</button>
@@ -425,12 +493,12 @@
   </script>
 
   <script>
-    const STORAGE_KEY = 'syncHabitBrokenChoco_v3';
+    const STORAGE_KEY = 'syncHabitBrokenChoco_v4';
 
     const emptyState = {
       lang: 'id',
       dark: false,
-      tasks: [],
+      tasks: [], // { id, title, date, time, repeatCount, intervalMin, sound, triggeredTimes: [], done }
       finance: [],
       habits: [],
       journals: []
@@ -438,6 +506,8 @@
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(emptyState));
     let selectedYear = String(new Date().getFullYear());
+    let currentAlertSound = 'chime';
+    let audioCtx = null;
 
     window.applyCloudState = function(cloudData) {
       if (!cloudData) return;
@@ -457,10 +527,18 @@
     }
 
     function todayStr() {
-      return new Date().toISOString().slice(0, 10);
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
-    // Live Clock (Hari, Tanggal, Jam:Menit AM/PM)
+    function currentHHMM() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
     function updateLiveClock() {
       const now = new Date();
       const datePart = now.toLocaleDateString(state.lang === 'id' ? 'id-ID' : 'en-US', {
@@ -477,7 +555,132 @@
       document.getElementById('live-clock').textContent = `${datePart} • ${timePart}`;
     }
 
-    // Dynamic Year Options: from earliest recorded year up to current year + 1
+    // Web Audio Sound Synthesizer
+    function playSoundPreview(soundType) {
+      if (soundType === 'silent') return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const tone = (freq, startOffset, duration, type = 'sine', gainVal = 0.16) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + startOffset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + duration + 0.02);
+        };
+
+        if (soundType === 'chime') {
+          tone(587.33, 0, 0.35, 'sine', 0.14);
+          tone(880, 0.16, 0.45, 'sine', 0.14);
+        } else if (soundType === 'alert') {
+          tone(784, 0, 0.22, 'triangle', 0.2);
+          tone(784, 0.28, 0.22, 'triangle', 0.2);
+          tone(1046.5, 0.56, 0.35, 'triangle', 0.22);
+        } else if (soundType === 'double') {
+          tone(659.25, 0, 0.2, 'sine', 0.16);
+          tone(987.77, 0.22, 0.28, 'sine', 0.16);
+          tone(659.25, 0.58, 0.2, 'sine', 0.16);
+          tone(987.77, 0.80, 0.32, 'sine', 0.16);
+        }
+      } catch (err) {
+        console.warn('Audio tidak dapat diputar:', err);
+      }
+    }
+
+    function refreshNotifStatusLabel() {
+      const btn = document.getElementById('notif-perm-btn');
+      if (!('Notification' in window)) {
+        btn.textContent = 'Notif: N/A';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        btn.textContent = 'Notif: Aktif';
+      } else if (Notification.permission === 'denied') {
+        btn.textContent = 'Notif: Diblokir';
+      } else {
+        btn.textContent = 'Notif: Izinkan';
+      }
+    }
+
+    async function requestNotifPermission() {
+      if (!('Notification' in window)) {
+        alert('Browser ini tidak mendukung notifikasi sistem.');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      refreshNotifStatusLabel();
+      if (perm === 'granted') {
+        playSoundPreview('chime');
+        new Notification('Sync Habit', { body: 'Notifikasi pengingat jadwal telah aktif.' });
+      }
+    }
+
+    function showReminderAlert(task) {
+      currentAlertSound = task.sound || 'chime';
+      playSoundPreview(currentAlertSound);
+
+      const banner = document.getElementById('reminder-banner');
+      const txt = document.getElementById('reminder-banner-text');
+      txt.textContent = `${task.title} (${task.date} ${task.time || ''})`;
+      banner.classList.remove('hidden');
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('Pengingat Sync Habit', {
+            body: `${task.title} — ${task.date} ${task.time || ''}`
+          });
+        } catch (_) {}
+      }
+    }
+
+    function dismissReminderBanner() {
+      document.getElementById('reminder-banner').classList.add('hidden');
+    }
+
+    // Check task reminders every 15 seconds based on date, time, repeatCount, and intervalMin
+    function checkReminders() {
+      const now = new Date();
+      const curDate = todayStr();
+      const curMinutes = now.getHours() * 60 + now.getMinutes();
+      let changed = false;
+
+      state.tasks.forEach(task => {
+        if (task.done || task.date !== curDate || !task.time) return;
+        const [hh, mm] = String(task.time).split(':').map(Number);
+        if (isNaN(hh) || isNaN(mm)) return;
+
+        const startMins = hh * 60 + mm;
+        const repeatCount = Math.max(1, Number(task.repeatCount || 1));
+        const intervalMin = Math.max(1, Number(task.intervalMin || 5));
+        if (!Array.isArray(task.triggeredSlots)) task.triggeredSlots = [];
+
+        for (let idx = 0; idx < repeatCount; idx++) {
+          const targetMin = startMins + idx * intervalMin;
+          const slotKey = `${curDate}@${targetMin}`;
+          if (curMinutes >= targetMin && !task.triggeredSlots.includes(slotKey)) {
+            task.triggeredSlots.push(slotKey);
+            changed = true;
+            showReminderAlert(task);
+            break;
+          }
+        }
+      });
+
+      if (changed) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (window.cloudSave) window.cloudSave(state);
+      }
+    }
+
     function getAvailableYears() {
       const currentYear = new Date().getFullYear();
       let minYear = currentYear;
@@ -598,20 +801,25 @@
       document.getElementById('stat-tasks').textContent = state.tasks.filter(t => !t.done).length;
       document.getElementById('stat-habits').textContent = state.habits.length;
 
-      // Tasks
+      // Tasks with schedule, repeat count & sound settings
       const taskEl = document.getElementById('task-list');
       taskEl.innerHTML = state.tasks.length === 0
         ? `<p class="text-xs text-choco-400 py-6 text-center">Belum ada jadwal. Tambahkan lewat tombol + atau kolom cepat di bawah.</p>`
         : state.tasks.map(t => `
-          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-choco-50 dark:bg-choco-950/60 border border-choco-200/70 dark:border-choco-700">
-            <button onclick="toggleTask(${t.id})" class="flex items-center gap-3 text-left flex-1">
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-choco-50 dark:bg-choco-950/60 border border-choco-200/70 dark:border-choco-700">
+            <button onclick="toggleTask(${t.id})" class="flex items-center gap-3 text-left flex-1 min-w-[200px]">
               <span class="w-5 h-5 rounded border flex items-center justify-center text-xs ${t.done ? 'bg-choco-800 border-choco-800 text-gold-soft' : 'border-choco-400'}">${t.done ? '✓' : ''}</span>
               <div>
                 <p class="text-sm font-semibold ${t.done ? 'line-through text-choco-400' : ''}">${t.title}</p>
-                <p class="text-[11px] text-choco-400">${t.date}</p>
+                <p class="text-[11px] text-choco-500 dark:text-choco-300">
+                  ${t.date || '-'} ${t.time ? '• ' + t.time : ''} • Ingatkan ${t.repeatCount || 1}x (jeda ${t.intervalMin || 5}m) • Bunyi: ${t.sound || 'chime'}
+                </p>
               </div>
             </button>
-            <button onclick="deleteTask(${t.id})" class="text-xs text-rose-700 dark:text-rose-400 px-2 py-1 rounded-lg">Hapus</button>
+            <div class="flex items-center gap-2">
+              <button onclick="playSoundPreview('${t.sound || 'chime'}')" class="text-xs font-semibold text-choco-700 dark:text-gold-soft hover:bg-choco-100 dark:hover:bg-choco-800 px-2.5 py-1 rounded-lg">Tes Bunyi</button>
+              <button onclick="deleteTask(${t.id})" class="text-xs text-rose-700 dark:text-rose-400 px-2 py-1 rounded-lg">Hapus</button>
+            </div>
           </div>
         `).join('');
 
@@ -638,7 +846,6 @@
 
       const annualRows = buildAnnualRows(selectedYear);
 
-      // Finance-Only Annual Table
       document.getElementById('finance-annual-body').innerHTML = annualRows.map(r => `
         <tr class="hover:bg-choco-50/70 dark:hover:bg-choco-950/40">
           <td class="py-2.5 px-3 font-semibold">${r.month}</td>
@@ -648,7 +855,6 @@
         </tr>
       `).join('');
 
-      // Overall Combined Summary Annual Table
       document.getElementById('summary-annual-body').innerHTML = annualRows.map(r => `
         <tr class="hover:bg-choco-50/70 dark:hover:bg-choco-950/40">
           <td class="py-2.5 px-3 font-semibold">${r.month}</td>
@@ -661,7 +867,6 @@
         </tr>
       `).join('');
 
-      // Custom Habits
       const today = todayStr();
       const habEl = document.getElementById('habit-list');
       habEl.innerHTML = state.habits.length === 0
@@ -683,7 +888,6 @@
             `;
           }).join('');
 
-      // 7-Day Chart
       const chartEl = document.getElementById('habit-chart');
       const labelsEl = document.getElementById('habit-chart-labels');
       const now = new Date();
@@ -706,7 +910,6 @@
       chartEl.innerHTML = bars;
       labelsEl.innerHTML = labels;
 
-      // 1-Year Heatmap
       const heatEl = document.getElementById('heatmap');
       let cells = '';
       let activeDays = 0;
@@ -728,7 +931,6 @@
       heatEl.innerHTML = cells;
       document.getElementById('t-hab-count').textContent = `${activeDays} hari aktif`;
 
-      // Journal
       const jourEl = document.getElementById('journal-list');
       jourEl.innerHTML = state.journals.length === 0
         ? `<p class="text-xs text-choco-400 py-4 text-center">Belum ada catatan jurnal minggu ini.</p>`
@@ -739,7 +941,6 @@
           </div>
         `).join('');
 
-      // Badges
       const badges = [
         { title: 'Langkah Pertama', desc: 'Tambahkan minimal 1 jadwal', ok: state.tasks.length >= 1 },
         { title: 'Disiplin Finansial', desc: 'Catat minimal 1 transaksi', ok: state.finance.length >= 1 },
@@ -844,8 +1045,13 @@
       modalMode = mode;
       document.getElementById('manual-modal').classList.remove('hidden');
       document.getElementById('manual-modal').classList.add('flex');
-      document.getElementById('modal-amount').classList.toggle('hidden', mode !== 'finance');
-      document.getElementById('modal-fin-type').classList.toggle('hidden', mode !== 'finance');
+      document.getElementById('manual-modal-title').textContent = mode === 'task' ? 'Tambah Jadwal & Pengingat' : 'Catat Keuangan';
+      document.getElementById('modal-task-fields').classList.toggle('hidden', mode !== 'task');
+      document.getElementById('modal-fin-fields').classList.toggle('hidden', mode !== 'finance');
+      if (mode === 'task') {
+        document.getElementById('modal-task-date').value = todayStr();
+        document.getElementById('modal-task-time').value = currentHHMM();
+      }
     }
     function closeManualModal() {
       document.getElementById('manual-modal').classList.add('hidden');
@@ -855,7 +1061,22 @@
       const text = document.getElementById('modal-text').value.trim();
       if (!text) return;
       if (modalMode === 'task') {
-        state.tasks.unshift({ id: Date.now(), title: text, date: todayStr(), done: false });
+        const date = document.getElementById('modal-task-date').value || todayStr();
+        const time = document.getElementById('modal-task-time').value || currentHHMM();
+        const repeatCount = Number(document.getElementById('modal-task-repeat').value || 1);
+        const intervalMin = Number(document.getElementById('modal-task-interval').value || 5);
+        const sound = document.getElementById('modal-task-sound').value || 'chime';
+        state.tasks.unshift({
+          id: Date.now(),
+          title: text,
+          date,
+          time,
+          repeatCount,
+          intervalMin,
+          sound,
+          triggeredSlots: [],
+          done: false
+        });
       } else {
         const amount = Number(document.getElementById('modal-amount').value || 0);
         const type = document.getElementById('modal-fin-type').value;
@@ -865,6 +1086,37 @@
       document.getElementById('modal-amount').value = '';
       closeManualModal();
       saveState();
+      checkReminders();
+    }
+
+    function parseTimeFromText(txt) {
+      // Matches HH:MM or jam X / X sore / X pagi / X malam
+      const colonMatch = txt.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+      if (colonMatch) {
+        return `${String(colonMatch[1]).padStart(2, '0')}:${colonMatch[2]}`;
+      }
+      const jamMatch = txt.match(/\b(?:jam|pukul)\s*(\d{1,2})(?:\s*(pagi|siang|sore|malam))?\b/i);
+      if (jamMatch) {
+        let h = parseInt(jamMatch[1], 10);
+        const period = (jamMatch[2] || '').toLowerCase();
+        if ((period === 'sore' || period === 'malam') && h < 12) h += 12;
+        if (period === 'siang' && h > 0 && h < 11) h += 12;
+        if (period === 'pagi' && h === 12) h = 0;
+        if (h >= 0 && h <= 23) {
+          return `${String(h).padStart(2, '0')}:00`;
+        }
+      }
+      return currentHHMM();
+    }
+
+    function parseDateFromText(txt) {
+      const d = new Date();
+      if (/\bbesok\b/i.test(txt)) {
+        d.setDate(d.getDate() + 1);
+      } else if (/\blusa\b/i.test(txt)) {
+        d.setDate(d.getDate() + 2);
+      }
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function processQuickInput() {
@@ -882,11 +1134,22 @@
         state.finance.unshift({ id: Date.now(), title: txt, amount: amt, type, date: todayStr() });
         switchTab('finance');
       } else {
-        state.tasks.unshift({ id: Date.now(), title: txt, date: todayStr(), done: false });
+        state.tasks.unshift({
+          id: Date.now(),
+          title: txt,
+          date: parseDateFromText(txt),
+          time: parseTimeFromText(txt),
+          repeatCount: 1,
+          intervalMin: 5,
+          sound: 'chime',
+          triggeredSlots: [],
+          done: false
+        });
         switchTab('calendar');
       }
       inp.value = '';
       saveState();
+      checkReminders();
     }
 
     function startVoice() {
@@ -985,9 +1248,12 @@
 
     document.documentElement.classList.toggle('dark', state.dark);
     document.getElementById('theme-btn').textContent = state.dark ? '☀' : '☾';
+    refreshNotifStatusLabel();
     updateLiveClock();
     setInterval(updateLiveClock, 1000);
+    setInterval(checkReminders, 15000);
     renderAll();
+    checkReminders();
 
     if (new Date().getDay() === 5) {
       const k = todayStr();
